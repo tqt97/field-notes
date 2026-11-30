@@ -10,7 +10,7 @@ export function CodeCopyButton() {
     const cleanups: (() => void)[] = [];
 
     blocks.forEach((block) => {
-      if (block.querySelector(".code-copy-button")) return;
+      if (block.parentElement?.classList.contains("code-block")) return;
       const code = block.querySelector("code");
       const languageClass = [...(code?.classList ?? [])].find((name) => name.startsWith("language-"));
       const language = languageClass?.replace("language-", "") ?? "code";
@@ -75,8 +75,13 @@ export function CodeCopyButton() {
       };
 
       button.addEventListener("click", copy);
-      block.append(languageLabel);
-      block.append(button);
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-block";
+      const header = document.createElement("div");
+      header.className = "code-block-header";
+      header.append(languageLabel, button);
+      block.parentNode?.insertBefore(wrapper, block);
+      wrapper.append(header, block);
       cleanups.push(() => button.removeEventListener("click", copy));
     });
 

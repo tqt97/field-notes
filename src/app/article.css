@@ -124,35 +124,43 @@
 .prose img {
   border-radius: 10px;
 }
-.prose pre {
-  position: relative;
-  overflow-x: auto;
-  overflow-y: hidden;
+.code-block {
+  overflow: hidden;
+  margin-top: 1.714em;
+  margin-bottom: 1.714em;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #101a29;
   color: #eaf2fc;
-  padding: 44px 54px 20px 20px;
+}
+.code-block-header {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #ffffff12;
+  padding: 4px 10px 4px 16px;
+  background: #172b42;
+}
+.prose pre {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 14px 20px 20px;
   font-size: 0.8125rem;
   line-height: 1.7;
   scrollbar-color: #3b82f6 transparent;
   scrollbar-width: thin;
 }
-.prose pre::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 34px;
-  border-bottom: 1px solid #ffffff12;
-  background: #172b42;
-  content: "";
-}
 .code-language-label {
-  position: absolute;
-  z-index: 1;
-  top: 12px;
-  left: 16px;
+  flex: 1;
   color: #bfdbfe;
   font-family: var(--font-sans);
   font-size: 9px;
@@ -170,10 +178,7 @@
   background: #3b82f6;
 }
 .code-copy-button {
-  position: absolute;
-  z-index: 2;
-  top: 5px;
-  right: 10px;
+  flex: none;
   min-height: 24px;
   display: inline-flex;
   align-items: center;
@@ -477,9 +482,7 @@
     line-height: 1.83;
   }
   .prose pre {
-    margin-left: -3px;
-    margin-right: -3px;
-    padding: 40px 15px 15px;
+    padding: 14px 15px 15px;
     font-size: 12px;
   }
   .related-grid {
