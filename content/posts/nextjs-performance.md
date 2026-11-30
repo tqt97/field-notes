@@ -17,7 +17,7 @@ Bài viết Markdown có thể được chuyển thành HTML ở build time ho�
 Chọn kích thước gần với khung hiển thị, nén ảnh và khai báo `width`/`height` hoặc aspect ratio để tránh layout shift.
 
 ```tsx
-<Image src="/cover.webp" alt="Minh họa bài viết" width={1200} height={630} />
+<Image src="/images/performance.svg" alt="Minh họa hiệu năng với đồng hồ tốc độ màu xanh" width={1200} height={630} />
 ```
 
 ## Đo trước khi tối ưu
