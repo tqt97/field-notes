@@ -119,8 +119,8 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
             ))}
           </div>
         </header>
+        {toc.length > 0 && <TableOfContents items={toc} />}
         <div className="article-layout">
-          <aside className="article-toc">{toc.length > 0 && <TableOfContents items={toc} />}</aside>
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
         <CodeCopyButton />
