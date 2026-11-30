@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock3, Search } from "lucide-react";
@@ -30,6 +30,19 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
   const [page, setPage] = useState(1);
   const [searchResults, setSearchResults] = useState<PostSummary[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [searchShortcut, setSearchShortcut] = useState("Ctrl K");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    setSearchShortcut(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K");
+    const focusSearch = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   useEffect(() => {
     const initialTag = new URLSearchParams(window.location.search).get("tag");
     if (initialTag) setTag(initialTag);
@@ -83,12 +96,14 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
         <label className="search-box">
           <Search size={17} />
           <input
+            ref={searchInputRef}
             aria-label="Tìm bài viết"
+            aria-keyshortcuts="Control+K Meta+K"
             value={query}
             onChange={(event) => reset(() => setQuery(event.target.value))}
             placeholder="Tìm bài viết, chủ đề..."
           />
-          <kbd>⌘ K</kbd>
+          <kbd>{searchShortcut}</kbd>
         </label>
         <div className="filter-row">
           <label className="sr-only" htmlFor="category-filter">
