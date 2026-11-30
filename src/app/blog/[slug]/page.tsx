@@ -120,8 +120,8 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
           </div>
         </header>
         <div className="article-layout">
+          <aside className="article-toc">{toc.length > 0 && <TableOfContents items={toc} />}</aside>
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-          <aside>{toc.length > 0 && <TableOfContents items={toc} />}</aside>
         </div>
         <CodeCopyButton />
         <nav className="related-nav" aria-label="Điều hướng bài viết">

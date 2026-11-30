@@ -48,7 +48,7 @@ function slugifyHeading(text: string, used: Map<string, number>) {
 }
 export function makeToc(markdown: string) {
   const used = new Map<string, number>();
-  return markdown.split("\n").flatMap((line) => {
+  return markdown.split(/\r?\n/).flatMap((line) => {
     const match = /^(#{2,3})\s+(.+)$/.exec(line);
     if (!match) return [];
     const text = match[2].replace(/[*_`~]/g, "").trim();
