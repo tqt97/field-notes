@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bold,
@@ -23,6 +23,17 @@ import {
   Table2,
   Trash2,
 } from "lucide-react";
+
+function todayInVietnam() {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
 
 type Fields = {
   title: string;
@@ -53,7 +64,7 @@ const emptyForm = (): Fields => ({
   description: "",
   category: "Ghi chép",
   tags: "",
-  date: new Date().toISOString().slice(0, 10),
+  date: todayInVietnam(),
   content: "## Bắt đầu viết\n\nNội dung bài viết của bạn...",
   cover: "",
   updated: "",
@@ -88,25 +99,12 @@ export function AdminEditor() {
   const [filter, setFilter] = useState("");
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState("");
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const html = useMemo(() => {
-    const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    return form.content
-      .split("\n")
-      .map((line) => {
-        if (line.startsWith("### ")) return `<h3>${esc(line.slice(4))}</h3>`;
-        if (line.startsWith("## ")) return `<h2>${esc(line.slice(3))}</h2>`;
-        if (line.startsWith("# ")) return `<h1>${esc(line.slice(2))}</h1>`;
-        if (line.startsWith("- ")) return `<li>${esc(line.slice(2))}</li>`;
-        if (line.trim() === "") return "";
-        return `<p>${esc(line)}</p>`;
-      })
-      .join("");
-  }, [form.content]);
 
   const loadPosts = useCallback(async () => {
     setLoadingPosts(true);
@@ -126,6 +124,36 @@ export function AdminEditor() {
     if (logged) void loadPosts();
   }, [logged, loadPosts]);
 
+  useEffect(() => {
+    if (!preview) return;
+    const controller = new AbortController();
+    let active = true;
+    const timeout = window.setTimeout(async () => {
+      setPreviewLoading(true);
+      try {
+        const response = await fetch("/api/admin/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: form.content }),
+          signal: controller.signal,
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Không thể tạo bản xem trước.");
+        if (active) setPreviewHtml(result.html);
+      } catch (error) {
+        if (active && !(error instanceof DOMException && error.name === "AbortError"))
+          setMessage(error instanceof Error ? error.message : "Không thể tạo bản xem trước.");
+      } finally {
+        if (active) setPreviewLoading(false);
+      }
+    }, 180);
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [preview, form.content]);
+
   async function login(event: React.FormEvent) {
     event.preventDefault();
     setMessage("");
@@ -141,6 +169,7 @@ export function AdminEditor() {
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
     setLogged(false);
+    setPassword("");
     setPosts([]);
     setActiveSlug(null);
     setForm(emptyForm());
@@ -447,7 +476,10 @@ export function AdminEditor() {
             </label>
             {preview ? (
               <div className="min-h-[600px] rounded-xl border border-[var(--line)] bg-[var(--surface)] p-7">
-                <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+                {previewLoading && (
+                  <p className="mb-3 text-xs text-[var(--muted)]">Đang cập nhật bản xem trước…</p>
+                )}
+                <div className="prose" dangerouslySetInnerHTML={{ __html: previewHtml }} />
               </div>
             ) : (
               <div className="block">
@@ -558,7 +590,7 @@ export function AdminEditor() {
                   value={form.cover}
                   onChange={(event) => update("cover", event.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-                  placeholder="/images/cover.webp"
+                  placeholder="/images/cover.webp hoặc URL host đã cho phép"
                 />
               </label>
               <label className="mt-4 block text-sm">

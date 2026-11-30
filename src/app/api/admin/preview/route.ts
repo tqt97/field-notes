@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { COOKIE_NAME, validSession } from "@/lib/auth";
+import { renderMarkdown } from "@/lib/markdown";
+
+export const runtime = "nodejs";
+
+export async function POST(req: Request) {
+  const jar = await cookies();
+  if (!validSession(jar.get(COOKIE_NAME)?.value))
+    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+
+  let content: unknown;
+  try {
+    content = (await req.json()).content;
+  } catch {
+    return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+  }
+  if (typeof content !== "string")
+    return NextResponse.json({ error: "Nội dung Markdown không hợp lệ." }, { status: 400 });
+  if (Buffer.byteLength(content, "utf8") > 200_000)
+    return NextResponse.json({ error: "Nội dung xem trước vượt quá giới hạn 200 KB." }, { status: 413 });
+
+  try {
+    const { html } = await renderMarkdown(content);
+    return NextResponse.json({ html }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Không thể tạo bản xem trước." }, { status: 400 });
+  }
+}
