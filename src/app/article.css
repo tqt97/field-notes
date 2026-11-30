@@ -104,9 +104,13 @@
   --tw-prose-quotes: var(--muted);
   --tw-prose-quote-borders: var(--accent);
   max-width: none;
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  line-height: 1.85;
+  font-size: clamp(0.95rem, 0.92rem + 0.16vw, 1.05rem);
+  line-height: 1.72;
   letter-spacing: 0.005em;
+}
+.prose p {
+  margin-top: 0.95em;
+  margin-bottom: 0.95em;
 }
 .prose h2,
 .prose h3 {
@@ -114,8 +118,8 @@
   letter-spacing: -0.025em;
 }
 .prose h2 {
-  margin-top: 2.6em;
-  padding-top: 0.3em;
+  margin-top: 2.15em;
+  padding-top: 0.15em;
 }
 .prose a {
   text-decoration: none;
@@ -478,8 +482,8 @@
     position: static;
   }
   .prose {
-    font-size: 16px;
-    line-height: 1.83;
+    font-size: 15px;
+    line-height: 1.72;
   }
   .prose pre {
     padding: 14px 15px 15px;
