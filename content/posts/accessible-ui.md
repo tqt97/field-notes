@@ -27,7 +27,6 @@ Giới hạn độ rộng dòng, tăng line height vừa phải, tạo khoảng 
 
 Đảm bảo mọi điều khiển có thể dùng bằng bàn phím, focus dễ nhận ra và layout không tràn ngang ở viewport nhỏ.
 
-
 ## Các API Laravel 13 ít được chú ý
 
 > [!NOTE]
@@ -38,19 +37,36 @@ Giới hạn độ rộng dòng, tăng line height vừa phải, tạo khoảng 
 
 ## Mục lục
 
-- [Bảng tổng quan API](#bang-tong-quan-api)
-- [Resolve Eloquent model ngay từ Form Request](#resolve-eloquent-model-ngay-tu-form-request)
+- [Tương phản giúp nội dung rõ ràng](#tương-phản-giúp-nội-dung-rõ-ràng)
+  - [Nội dung dài cần nhịp đọc](#nội-dung-dài-cần-nhịp-đọc)
+- [Kiểm tra bàn phím và màn hình nhỏ](#kiểm-tra-bàn-phím-và-màn-hình-nhỏ)
+- [Các API Laravel 13 ít được chú ý](#các-api-laravel-13-ít-được-chú-ý)
+- [Mục lục](#mục-lục)
+- [Bảng tổng quan API](#bảng-tổng-quan-api)
+- [Resolve Eloquent model ngay từ Form Request](#resolve-eloquent-model-ngay-từ-form-request)
+    - [`model()`](#model)
+    - [`modelOrFail()`](#modelorfail)
+    - [`models()`](#models)
 - [HTTP QUERY route](#http-query-route)
+  - [`Route::query()`](#routequery)
 - [Markdown content negotiation](#markdown-content-negotiation)
-- [JSON API Resources và model discovery](#json-api-resources-va-model-discovery)
-- [Gia hạn TTL mà không đọc rồi ghi lại bằng Cache touch](#gia-han-ttl-ma-khong-doc-roi-ghi-lai-bang-cache-touch)
-- [Schedule nhiều node: default single-server](#schedule-nhieu-node-default-single-server)
-- [OLAP workload trên Vitess và PlanetScale](#olap-workload-tren-vitess-va-planetscale)
-- [Checklist khi đưa API mới vào production](#checklist-khi-dua-api-moi-vao-production)
-- [Ví dụ trọng tâm](#vi-du-trong-tam)
-- [So sánh API gần nghĩa](#so-sanh-api-gan-nghia)
-- [Lưu ý khi sử dụng](#luu-y-khi-su-dung)
-- [Tham khảo](#tham-khao)
+  - [`wantsMarkdown()` và `acceptsMarkdown()`](#wantsmarkdown-và-acceptsmarkdown)
+  - [`response()->markdown()`](#response-markdown)
+- [JSON API Resources và model discovery](#json-api-resources-và-model-discovery)
+  - [`make:resource --json-api` và `JsonApiResource`](#makeresource---json-api-và-jsonapiresource)
+  - [`toResource()` và `toResourceCollection()`](#toresource-và-toresourcecollection)
+  - [`JsonApiResource::maxRelationshipDepth()`](#jsonapiresourcemaxrelationshipdepth)
+- [Gia hạn TTL mà không đọc rồi ghi lại bằng Cache touch](#gia-hạn-ttl-mà-không-đọc-rồi-ghi-lại-bằng-cache-touch)
+    - [`Cache::touch`](#cachetouch)
+- [Schedule nhiều node: default single-server](#schedule-nhiều-node-default-single-server)
+  - [`Schedule::alwaysOnOneServer()` và `withoutOverlapping()`](#schedulealwaysononeserver-và-withoutoverlapping)
+- [OLAP workload trên Vitess và PlanetScale](#olap-workload-trên-vitess-và-planetscale)
+  - [`isVitess()` và `olap()`](#isvitess-và-olap)
+- [Checklist khi đưa API mới vào production](#checklist-khi-đưa-api-mới-vào-production)
+- [Ví dụ trọng tâm](#ví-dụ-trọng-tâm)
+- [So sánh API gần nghĩa](#so-sánh-api-gần-nghĩa)
+- [Lưu ý khi sử dụng](#lưu-ý-khi-sử-dụng)
+- [Tham khảo](#tham-khảo)
 
 ## Bảng tổng quan API
 
