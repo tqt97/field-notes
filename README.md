@@ -5,7 +5,7 @@ Blog Markdown có trang admin tự quản lý, thiết kế đọc bài gọn nh
 ## Tính năng
 
 - Blog lấy nội dung từ `content/posts/*.md` với frontmatter.
-- Trang admin `/admin`: đăng nhập bằng mật khẩu môi trường, textarea Markdown, preview và tự tạo slug từ tiêu đề.
+- Trang admin `/admin`: danh sách bài viết, tìm kiếm, tạo/sửa/xóa; thanh công cụ chèn nhanh cú pháp Markdown và xem trước nội dung.
 - Hai chế độ lưu bài: ghi file vào thư mục local trên VPS hoặc commit file vào GitHub để Vercel tự build.
 - SEO: title/description riêng, Open Graph, Twitter Card, canonical metadata base, sitemap.xml, robots.txt, BlogPosting JSON-LD.
 - UX đọc: TOC heading H2/H3, progress bar, nút lên đầu trang, thời gian đọc, tag/category, bài liên quan, responsive.
@@ -32,7 +32,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Mở `http://localhost:3000` và `http://localhost:3000/admin`. Mặc định `ARTICLE_STORAGE=local`; bài mới được tạo trong `content/posts`. Bài mẫu nằm tại `content/posts/welcome.md`.
+Mở `http://localhost:3000` và `http://localhost:3000/admin`. Mặc định `ARTICLE_STORAGE=local`; bài viết được quản lý trong `content/posts`. Bài mẫu nằm tại `content/posts/welcome.md`.
 
 ## Cấu hình lưu bài
 
@@ -44,7 +44,7 @@ ADMIN_PASSWORD=<chuỗi ngẫu nhiên dài>
 SITE_URL=https://blog.example.com
 ```
 
-Khi nhấn đăng, server ghi file Markdown vào `content/posts/<slug>.md`. Thư mục này cần quyền ghi cho user chạy ứng dụng và phải nằm trên ổ đĩa persistent. Nếu dùng container, mount volume cho thư mục nội dung để file không mất khi container được thay thế.
+Khi tạo, sửa hoặc xóa bài, server thay đổi file Markdown trong `content/posts/<slug>.md`. Thư mục này cần quyền ghi cho user chạy ứng dụng và phải nằm trên ổ đĩa persistent. Nếu dùng container, mount volume cho thư mục nội dung để file không mất khi container được thay thế.
 
 ### GitHub / Vercel
 
@@ -59,7 +59,7 @@ GITHUB_CONTENT_PATH=content/posts
 SITE_URL=https://blog.example.com
 ```
 
-Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Khi đăng bài, API tạo commit `content/posts/<slug>.md`; push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn.
+Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Admin đọc danh sách/bài viết qua GitHub Contents API; thao tác tạo, sửa và xóa tạo commit cho `content/posts/<slug>.md`, rồi push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn.
 
 Vercel Functions không ghi bền vững được vào source/deployment filesystem. Vì vậy không bật `ARTICLE_STORAGE=local` trên Vercel để lưu nội dung; chọn `github`. Filesystem ghi được của function chỉ là `/tmp` tạm thời.
 
@@ -78,7 +78,7 @@ published: true
 ---
 ```
 
-Admin hiện tạo title, description, date, category, tags và published. Có thể bổ sung `updated`/`cover` trực tiếp vào file Markdown. Đặt ảnh đã nén trong `public/images` (khuyên dùng WebP/AVIF) hoặc dùng URL tuyệt đối. Khai báo cover theo đường dẫn public như `/images/cover.webp`; dùng kích thước gần 1200×630 cho social preview. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
+Admin hỗ trợ quản lý title, description, date, category, tags, trạng thái `published`, ngày `updated` và `cover`. Đặt ảnh đã nén trong `public/images` (khuyên dùng WebP/AVIF) hoặc dùng URL tuyệt đối. Khai báo cover theo đường dẫn public như `/images/cover.webp`; dùng kích thước gần 1200×630 cho social preview. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
 
 ## Ngày, giờ và SEO
 
