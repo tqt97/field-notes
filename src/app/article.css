@@ -4,8 +4,8 @@
   top: 0;
   left: 0;
   height: 2px;
-  background: #628568;
-  box-shadow: 0 0 5px #62856866;
+  background: var(--accent-glow);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-glow) 55%, transparent);
   transition: width 0.1s linear;
 }
 .article-page {
@@ -88,6 +88,14 @@
   gap: 60px;
   margin-top: 39px;
 }
+.article-toc {
+  grid-column: 2;
+  grid-row: 1;
+}
+.article-layout > .prose {
+  grid-column: 1;
+  grid-row: 1;
+}
 .prose {
   --tw-prose-body: var(--ink);
   --tw-prose-headings: var(--ink);
@@ -122,12 +130,12 @@
   overflow-y: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #202820;
-  color: #e9f1e8;
+  background: #101a29;
+  color: #eaf2fc;
   padding: 44px 54px 20px 20px;
   font-size: 0.8125rem;
   line-height: 1.7;
-  scrollbar-color: #607565 transparent;
+  scrollbar-color: #3b82f6 transparent;
   scrollbar-width: thin;
 }
 .prose pre::before {
@@ -137,7 +145,7 @@
   left: 0;
   height: 34px;
   border-bottom: 1px solid #ffffff12;
-  background: #26372c;
+  background: #172b42;
   content: "";
 }
 .code-language-label {
@@ -145,7 +153,7 @@
   z-index: 1;
   top: 12px;
   left: 16px;
-  color: #b6c8b7;
+  color: #bfdbfe;
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 700;
@@ -159,7 +167,7 @@
 }
 .prose pre::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #607565;
+  background: #3b82f6;
 }
 .code-copy-button {
   position: absolute;
@@ -174,7 +182,7 @@
   border-radius: 6px;
   padding: 6px 8px;
   background: #ffffff12;
-  color: #dce9dd;
+  color: #dbeafe;
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 10px;
@@ -190,7 +198,7 @@
   outline: none;
 }
 .code-copy-button.is-copied {
-  color: #b6d78e;
+  color: #93c5fd;
 }
 .code-copy-icon {
   display: inline-block;
@@ -236,32 +244,32 @@
 }
 .hljs-comment,
 .hljs-quote {
-  color: #9da99b;
+  color: #94a3b8;
 }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal {
-  color: #d89ae0;
+  color: #c4b5fd;
 }
 .hljs-string,
 .hljs-attr {
-  color: #b6d78e;
+  color: #86efac;
 }
 .hljs-number,
 .hljs-symbol {
-  color: #e9b77b;
+  color: #ffc477;
 }
 .hljs-title,
 .hljs-function {
-  color: #82c9d5;
+  color: #7dd3fc;
 }
 .hljs-built_in,
 .hljs-type {
-  color: #e9d18a;
+  color: #e8d785;
 }
 .hljs-variable,
 .hljs-params {
-  color: #f0c5a2;
+  color: #ffb5ba;
 }
 .toc-card {
   position: sticky;
@@ -292,7 +300,7 @@
   scrollbar-width: thin;
 }
 .toc-list::-webkit-scrollbar {
-  width: 4px;
+  width: 1px;
 }
 .toc-list::-webkit-scrollbar-track {
   background: transparent;
@@ -340,7 +348,7 @@
   background: transparent;
 }
 .toc-link.active .toc-marker {
-  background: #628568;
+  background: var(--accent-glow);
 }
 .related-nav {
   display: grid;
@@ -458,8 +466,8 @@
     gap: 0;
     margin-top: 22px;
   }
-  .article-toc-mobile {
-    display: block;
+  .article-toc {
+    margin-bottom: 20px;
   }
   .toc-card {
     position: static;

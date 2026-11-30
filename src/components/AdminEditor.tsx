@@ -103,16 +103,16 @@ export function AdminEditor() {
       <main className="grid min-h-screen place-items-center px-5">
         <form
           onSubmit={login}
-          className="w-full max-w-md rounded-2xl border border-[#e7e8e1] bg-white p-8 shadow-sm"
+          className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-sm"
         >
-          <Link href="/" className="text-sm text-[#68716a]">
+          <Link href="/" className="text-sm text-[var(--muted)]">
             ← Về blog
           </Link>
-          <div className="mt-8 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef2ec] text-[#45634c]">
+          <div className="mt-8 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--soft)] text-[var(--accent)]">
             <FileText />
           </div>
           <h1 className="mt-5 text-2xl font-semibold">Đăng nhập quản trị</h1>
-          <p className="mt-2 text-sm leading-6 text-[#68716a]">
+          <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Nhập mật khẩu ADMIN_PASSWORD đã cấu hình trong môi trường triển khai.
           </p>
           <input
@@ -121,9 +121,9 @@ export function AdminEditor() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Mật khẩu quản trị"
-            className="mt-6 w-full rounded-lg border border-[#dfe2da] px-4 py-3 outline-none focus:border-[#66806a]"
+            className="mt-6 w-full rounded-lg border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--accent)]"
           />
-          <button className="mt-4 w-full rounded-lg bg-[#365b48] px-4 py-3 font-medium text-white hover:bg-[#284638]">
+          <button className="mt-4 w-full rounded-lg bg-[var(--accent-strong)] px-4 py-3 font-medium text-[var(--accent-contrast)] hover:bg-[var(--accent)]">
             Đăng nhập
           </button>
           {message && <p className="mt-4 text-sm text-red-700">{message}</p>}
@@ -132,15 +132,15 @@ export function AdminEditor() {
     );
   return (
     <main className="min-h-screen">
-      <header className="border-b border-[#e7e8e1] bg-white">
+      <header className="border-b border-[var(--line)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <div>
             <Link href="/" className="font-bold">
-              fieldnotes<span className="text-[#789078]">.</span>
+              fieldnotes<span className="text-[var(--accent-glow)]">.</span>
             </Link>
-            <span className="ml-3 text-sm text-[#68716a]">/ Quản trị</span>
+            <span className="ml-3 text-sm text-[var(--muted)]">/ Quản trị</span>
           </div>
-          <button onClick={logout} className="flex items-center gap-2 text-sm text-[#68716a]">
+          <button onClick={logout} className="flex items-center gap-2 text-sm text-[var(--muted)]">
             <LogOut size={16} /> Đăng xuất
           </button>
         </div>
@@ -148,12 +148,14 @@ export function AdminEditor() {
       <div className="mx-auto max-w-6xl px-5 py-8">
         <div className="mb-7 flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#66806a]">CMS Markdown</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+              CMS Markdown
+            </p>
             <h1 className="mt-2 text-3xl font-semibold">Tạo bài viết</h1>
           </div>
           <button
             onClick={() => setPreview(!preview)}
-            className="flex items-center gap-2 rounded-lg border border-[#dfe2da] bg-white px-4 py-2.5 text-sm"
+            className="flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm"
           >
             <Eye size={16} />
             {preview ? "Soạn thảo" : "Xem trước"}
@@ -162,7 +164,7 @@ export function AdminEditor() {
         <form onSubmit={save} className="grid gap-8 lg:grid-cols-[1fr_280px]">
           <section className="space-y-5">
             {preview ? (
-              <div className="min-h-[600px] rounded-xl border border-[#e7e8e1] bg-white p-7">
+              <div className="min-h-[600px] rounded-xl border border-[var(--line)] bg-[var(--surface)] p-7">
                 <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
               </div>
             ) : (
@@ -173,7 +175,7 @@ export function AdminEditor() {
                     required
                     value={form.title}
                     onChange={(e) => update("title", e.target.value)}
-                    className="w-full rounded-lg border border-[#dfe2da] bg-white px-4 py-3 text-lg outline-none focus:border-[#66806a]"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-lg outline-none focus:border-[var(--accent)]"
                     placeholder="Tiêu đề bài viết"
                   />
                 </label>
@@ -185,17 +187,17 @@ export function AdminEditor() {
                     value={form.content}
                     onChange={(e) => update("content", e.target.value)}
                     spellCheck={false}
-                    className="w-full resize-y rounded-lg border border-[#dfe2da] bg-white p-4 font-mono text-sm leading-6 outline-none focus:border-[#66806a]"
+                    className="w-full resize-y rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 font-mono text-sm leading-6 outline-none focus:border-[var(--accent)]"
                   />
                 </label>
-                <p className="text-xs leading-5 text-[#68716a]">
+                <p className="text-xs leading-5 text-[var(--muted)]">
                   Hỗ trợ Markdown: heading, link, ảnh, code block, danh sách, quote, bảng và task list (GFM).
                 </p>
               </>
             )}
           </section>
           <aside className="space-y-4">
-            <div className="rounded-xl border border-[#e7e8e1] bg-white p-5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
               <h2 className="font-semibold">Thông tin bài viết</h2>
               <label className="mt-4 block text-sm">
                 Slug
@@ -203,7 +205,7 @@ export function AdminEditor() {
                   required
                   value={form.slug}
                   onChange={(e) => update("slug", e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#dfe2da] px-3 py-2.5 font-mono text-sm outline-none focus:border-[#66806a]"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 font-mono text-sm outline-none focus:border-[var(--accent)]"
                 />
               </label>
               <label className="mt-4 block text-sm">
@@ -212,7 +214,7 @@ export function AdminEditor() {
                   rows={3}
                   value={form.description}
                   onChange={(e) => update("description", e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#dfe2da] px-3 py-2.5 text-sm outline-none focus:border-[#66806a]"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
                   placeholder="Mô tả ngắn hiển thị trên Google"
                 />
               </label>
@@ -221,7 +223,7 @@ export function AdminEditor() {
                 <input
                   value={form.category}
                   onChange={(e) => update("category", e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#dfe2da] px-3 py-2.5 text-sm outline-none focus:border-[#66806a]"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
                 />
               </label>
               <label className="mt-4 block text-sm">
@@ -229,7 +231,7 @@ export function AdminEditor() {
                 <input
                   value={form.tags}
                   onChange={(e) => update("tags", e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#dfe2da] px-3 py-2.5 text-sm outline-none focus:border-[#66806a]"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
                   placeholder="laravel, php"
                 />
               </label>
@@ -239,19 +241,21 @@ export function AdminEditor() {
                   type="date"
                   value={form.date}
                   onChange={(e) => update("date", e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#dfe2da] px-3 py-2.5 text-sm outline-none focus:border-[#66806a]"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
                 />
               </label>
               <button
                 disabled={busy}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#365b48] px-4 py-3 font-medium text-white disabled:opacity-60"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-strong)] px-4 py-3 font-medium text-[var(--accent-contrast)] disabled:opacity-60"
               >
                 <Save size={16} />
                 {busy ? "Đang lưu…" : "Lưu và đăng bài"}
               </button>
-              {message && <p className="mt-3 break-words text-xs leading-5 text-[#45634c]">{message}</p>}
+              {message && (
+                <p className="mt-3 break-words text-xs leading-5 text-[var(--accent)]">{message}</p>
+              )}
             </div>
-            <div className="rounded-xl bg-[#eef2ec] p-4 text-xs leading-5 text-[#506052]">
+            <div className="rounded-xl bg-[var(--soft)] p-4 text-xs leading-5 text-[var(--muted)]">
               <b>Chế độ lưu hiện tại</b>
               <br />
               Đặt <code>ARTICLE_STORAGE=local</code> để ghi file vào content/posts; đặt <code>github</code> để

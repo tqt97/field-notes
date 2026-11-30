@@ -2,17 +2,20 @@
 @plugin "@tailwindcss/typography";
 :root {
   color-scheme: light;
-  --bg: #f8f8f5;
-  --surface: #fff;
-  --ink: #202820;
-  --muted: #667169;
-  --soft: #eff2ec;
-  --line: #e2e6df;
-  --accent: #42624b;
-  --accent-strong: #294b35;
-  --shadow: 0 16px 50px #1e302012;
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-raised: #e8eff7;
+  --ink: #172337;
+  --muted: #59697f;
+  --soft: #eaf0f7;
+  --line: #d2dce8;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-glow: #3b82f6;
+  --accent-contrast: #ffffff;
+  --shadow: 0 16px 50px #18345218;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  --font-serif: "Segoe UI", Arial, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 * {
@@ -94,13 +97,13 @@ select {
   place-items: center;
   border-radius: 10px;
   background: var(--accent-strong);
-  color: white;
+  color: var(--accent-contrast);
   font-family: var(--font-serif);
   font-size: 22px;
   font-style: italic;
 }
 .brand-dot {
-  color: #91a181;
+  color: var(--accent-glow);
 }
 .main-nav {
   margin-left: auto;
@@ -156,7 +159,7 @@ select {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #6b8d70;
+  background: var(--accent-glow);
 }
 .orbit-two {
   width: 255px;
@@ -167,19 +170,19 @@ select {
 .note-foot {
   font-size: 8px;
   letter-spacing: 0.13em;
-  color: #667169;
+  color: var(--muted);
 }
 .note-line {
   width: 35px;
   height: 2px;
-  background: #779279;
+  background: var(--accent);
 }
 .note-script {
   font-family: var(--font-serif);
   font-size: 29px;
   line-height: 1.12;
   font-style: italic;
-  color: #344d3a;
+  color: var(--accent-strong);
 }
 .meta-reading {
   display: inline-flex;
@@ -231,15 +234,25 @@ select {
 }
 .dark {
   color-scheme: dark;
-  --bg: #111612;
-  --surface: #191f1a;
-  --ink: #e8ece7;
-  --muted: #aab4ab;
-  --soft: #242e25;
-  --line: #303b32;
-  --accent: #a6c5a6;
-  --accent-strong: #b0c9ad;
-  --shadow: 0 16px 50px #0005;
+  --bg: #080f1b;
+  --surface: #101a29;
+  --surface-raised: #15253a;
+  --ink: #eaf2fc;
+  --muted: #a4b5cb;
+  --soft: #17283d;
+  --line: #293c53;
+  --accent: #60a5fa;
+  --accent-strong: #3b82f6;
+  --accent-glow: #93c5fd;
+  --accent-contrast: #ffffff;
+  --shadow: 0 16px 50px #0008;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent-glow);
+  outline-offset: 3px;
 }
 .back-link {
   color: var(--muted);

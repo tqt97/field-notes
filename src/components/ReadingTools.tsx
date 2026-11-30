@@ -37,7 +37,7 @@ export function ScrollToTop() {
     <button
       aria-label="Lên đầu trang"
       onClick={() => scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 z-40 grid h-11 w-11 place-items-center rounded-full bg-[#365b48] text-white shadow-lg transition hover:bg-[#284638]"
+      className="fixed bottom-6 right-6 z-40 grid h-11 w-11 place-items-center rounded-full bg-[var(--accent-strong)] text-[var(--accent-contrast)] shadow-lg transition hover:bg-[var(--accent)]"
     >
       <ArrowUp size={18} />
     </button>
