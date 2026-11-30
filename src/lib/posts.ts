@@ -67,7 +67,9 @@ function parsePost(slug: string, raw: string): Post {
 async function loadPosts(includeDrafts = false): Promise<Post[]> {
   let files: string[];
   try {
-    files = (await fs.readdir(contentDir)).filter((name) => name.endsWith(".md") || name.endsWith(".mdx"));
+    files = (await fs.readdir(contentDir)).filter((name) =>
+      /^[a-z0-9]+(?:-[a-z0-9]+)*\.mdx?$/.test(name),
+    );
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
