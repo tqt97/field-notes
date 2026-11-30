@@ -37,7 +37,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ slug: st
   const { slug } = await params;
   if (!validSlug(slug)) return NextResponse.json({ error: "Slug không hợp lệ." }, { status: 400 });
   try {
-    const data = await req.json();
+    let data: unknown;
+    try {
+      data = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+    }
     const markdown = articleMarkdown(data, slug);
     const result = await updateArticle(slug, markdown);
     revalidateTag("posts");
@@ -48,8 +53,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ slug: st
       return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
     const isInputError = [
       "Tiêu đề và nội dung không được để trống.",
+      "Dữ liệu bài viết không hợp lệ.",
       "Ngày đăng không hợp lệ.",
       "Slug chỉ gồm chữ thường, số và dấu gạch ngang.",
+      "Cover phải là đường dẫn trong site hoặc URL HTTPS từ host được khai báo trong IMAGE_HOSTS.",
     ].includes(message);
     return NextResponse.json({ error: message }, { status: isInputError ? 400 : 500 });
   }

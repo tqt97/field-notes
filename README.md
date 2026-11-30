@@ -42,6 +42,7 @@ Mở `http://localhost:3000` và `http://localhost:3000/admin`. Mặc định `A
 ARTICLE_STORAGE=local
 ADMIN_PASSWORD=<chuỗi ngẫu nhiên dài>
 SITE_URL=https://blog.example.com
+IMAGE_HOSTS=images.example.com,cdn.example.com
 ```
 
 Khi tạo, sửa hoặc xóa bài, server thay đổi file Markdown trong `content/posts/<slug>.md`. Thư mục này cần quyền ghi cho user chạy ứng dụng và phải nằm trên ổ đĩa persistent. Nếu dùng container, mount volume cho thư mục nội dung để file không mất khi container được thay thế.
@@ -57,9 +58,10 @@ GITHUB_REPO=<repository>
 GITHUB_BRANCH=main
 GITHUB_CONTENT_PATH=content/posts
 SITE_URL=https://blog.example.com
+IMAGE_HOSTS=images.example.com,cdn.example.com
 ```
 
-Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Admin đọc danh sách/bài viết qua GitHub Contents API; thao tác tạo, sửa và xóa tạo commit cho `content/posts/<slug>.md`, rồi push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn.
+Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Admin đọc danh sách/bài viết qua GitHub Contents API; thao tác tạo, sửa và xóa tạo commit cho `content/posts/<slug>.md`, rồi push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn. Nếu cover dùng host ngoài, khai báo danh sách hostname HTTPS được phép trong `IMAGE_HOSTS`, phân cách bằng dấu phẩy; ảnh trong `public/` không cần cấu hình này.
 
 Vercel Functions không ghi bền vững được vào source/deployment filesystem. Vì vậy không bật `ARTICLE_STORAGE=local` trên Vercel để lưu nội dung; chọn `github`. Filesystem ghi được của function chỉ là `/tmp` tạm thời.
 

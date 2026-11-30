@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import matter from "gray-matter";
 import { COOKIE_NAME, validSession } from "@/lib/auth";
-import { articleMarkdown } from "@/lib/admin-articles";
+import { articleMarkdown, articleSlug } from "@/lib/admin-articles";
 import { createArticle, listStoredArticles } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -44,10 +44,13 @@ export async function GET() {
 export async function POST(req: Request) {
   if (!(await isAuthorized())) return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
   try {
-    const data = await req.json();
-    const slug = String(data.slug ?? "")
-      .trim()
-      .toLowerCase();
+    let data: unknown;
+    try {
+      data = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+    }
+    const slug = articleSlug(data);
     const markdown = articleMarkdown(data, slug);
     const result = await createArticle(slug, markdown);
     revalidateTag("posts");
@@ -58,8 +61,10 @@ export async function POST(req: Request) {
       message.includes("already exists") || (error as NodeJS.ErrnoException).code === "EEXIST";
     const isInputError = [
       "Tiêu đề và nội dung không được để trống.",
+      "Dữ liệu bài viết không hợp lệ.",
       "Ngày đăng không hợp lệ.",
       "Slug chỉ gồm chữ thường, số và dấu gạch ngang.",
+      "Cover phải là đường dẫn trong site hoặc URL HTTPS từ host được khai báo trong IMAGE_HOSTS.",
     ].includes(message);
     return NextResponse.json(
       { error: isConflict ? "Slug này đã được dùng. Hãy chọn slug khác." : message },

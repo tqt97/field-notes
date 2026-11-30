@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { unstable_cache } from "next/cache";
+import { normalizeCover } from "@/lib/image-hosts";
 
 export type Post = {
   slug: string;
@@ -56,7 +57,7 @@ function parsePost(slug: string, raw: string): Post {
     updated: data.updated ? normalizeDate(data.updated) : undefined,
     category: String(data.category ?? "General"),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    cover: data.cover ? String(data.cover) : undefined,
+    cover: normalizeCover(data.cover),
     published: data.published !== false,
     readingTime: readTime(content),
     wordCount: content.trim().split(/\s+/).filter(Boolean).length,
@@ -67,8 +68,9 @@ async function loadPosts(includeDrafts = false): Promise<Post[]> {
   let files: string[];
   try {
     files = (await fs.readdir(contentDir)).filter((name) => name.endsWith(".md") || name.endsWith(".mdx"));
-  } catch {
-    return [];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
   }
   const posts = await Promise.all(
     files.map(async (file) =>
@@ -87,7 +89,7 @@ const getAllPosts = unstable_cache(() => loadPosts(true), ["posts", "all"], {
 });
 const getSearchIndex = unstable_cache(
   async () => {
-    const tokenIndex: Record<string, string[]> = {};
+    const tokenIndex = Object.create(null) as Record<string, string[]>;
     const entries = (await loadPosts(false)).map((post) => {
       const searchText =
         `${post.title} ${post.description} ${post.content} ${post.tags.join(" ")}`.toLocaleLowerCase("vi");

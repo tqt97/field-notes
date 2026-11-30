@@ -12,7 +12,8 @@ export function makeSession() {
 export function validSession(token?: string) {
   if (!token || !process.env.ADMIN_PASSWORD) return false;
   const [payload, sig] = token.split(".");
-  if (!payload || !sig || Number(payload) < Date.now()) return false;
+  const expiresAt = Number(payload);
+  if (!payload || !sig || !Number.isSafeInteger(expiresAt) || expiresAt < Date.now()) return false;
   const expected = signature(payload);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
