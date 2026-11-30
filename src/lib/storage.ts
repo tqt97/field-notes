@@ -2,16 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 type GitHubFile = { sha: string; content: string };
-type StoredArticle = { slug: string; markdown: string };
+type ArticleExtension = "md" | "mdx";
+type StoredArticle = { slug: string; markdown: string; extension: ArticleExtension; sha?: string };
 
 function validateSlug(slug: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("Invalid article slug.");
 }
 
-function localPath(slug: string) {
+function localPath(slug: string, extension: ArticleExtension = "md") {
   validateSlug(slug);
   const root = path.resolve(process.cwd(), "content/posts");
-  const file = path.resolve(root, `${slug}.md`);
+  const file = path.resolve(root, `${slug}.${extension}`);
   if (!file.startsWith(`${root}${path.sep}`)) throw new Error("Invalid article path.");
   return file;
 }
@@ -36,18 +37,18 @@ function githubConfig() {
   return { base, directory, branch: GITHUB_BRANCH, headers };
 }
 
-function githubFileUrl(base: string, directory: string, slug: string) {
+function githubFileUrl(base: string, directory: string, slug: string, extension: ArticleExtension = "md") {
   validateSlug(slug);
-  const filePath = `${directory}/${slug}.md`;
+  const filePath = `${directory}/${slug}.${extension}`;
   return {
     filePath,
     url: `${base}/${filePath.split("/").map(encodeURIComponent).join("/")}`,
   };
 }
 
-async function readGitHubFile(slug: string) {
+async function readGitHubFile(slug: string, extension: ArticleExtension = "md") {
   const config = githubConfig();
-  const { filePath, url } = githubFileUrl(config.base, config.directory, slug);
+  const { filePath, url } = githubFileUrl(config.base, config.directory, slug, extension);
   const response = await fetch(`${url}?ref=${encodeURIComponent(config.branch)}`, {
     headers: config.headers,
   });
@@ -57,13 +58,19 @@ async function readGitHubFile(slug: string) {
   return {
     sha: file.sha,
     filePath,
+    extension,
     markdown: Buffer.from(file.content, "base64").toString("utf8"),
   };
 }
 
-async function writeGitHubFile(slug: string, markdown: string, sha?: string) {
+async function writeGitHubFile(
+  slug: string,
+  markdown: string,
+  sha?: string,
+  extension: ArticleExtension = "md",
+) {
   const config = githubConfig();
-  const { filePath, url } = githubFileUrl(config.base, config.directory, slug);
+  const { filePath, url } = githubFileUrl(config.base, config.directory, slug, extension);
   const response = await fetch(url, {
     method: "PUT",
     headers: { ...config.headers, "Content-Type": "application/json" },
@@ -89,11 +96,16 @@ export async function listStoredArticles(): Promise<StoredArticle[]> {
     const files = (await response.json()) as { name: string; type: string }[];
     return Promise.all(
       files
-        .filter((file) => file.type === "file" && file.name.endsWith(".md"))
+        .filter((file) => {
+          const match = /^(.*)\.(md|mdx)$/.exec(file.name);
+          return file.type === "file" && Boolean(match && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(match[1]));
+        })
         .map(async ({ name }) => {
-          const slug = name.slice(0, -3);
-          const article = await readGitHubFile(slug);
-          return article ? { slug, markdown: article.markdown } : null;
+          const match = /^(.*)\.(md|mdx)$/.exec(name)!;
+          const slug = match[1];
+          const extension = match[2] as ArticleExtension;
+          const article = await readGitHubFile(slug, extension);
+          return article ? { slug, markdown: article.markdown, extension } : null;
         }),
     ).then((articles) => articles.filter((article): article is StoredArticle => article !== null));
   }
@@ -108,34 +120,46 @@ export async function listStoredArticles(): Promise<StoredArticle[]> {
   }
   return Promise.all(
     files
-      .filter((file) => file.endsWith(".md"))
-      .map(async (file) => ({
-        slug: file.slice(0, -3),
-        markdown: await fs.readFile(path.join(root, file), "utf8"),
-      })),
+      .filter((file) => {
+        const match = /^(.*)\.(md|mdx)$/.exec(file);
+        return Boolean(match && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(match[1]));
+      })
+      .map(async (file) => {
+        const match = /^(.*)\.(md|mdx)$/.exec(file)!;
+        return {
+          slug: match[1],
+          extension: match[2] as ArticleExtension,
+          markdown: await fs.readFile(path.join(root, file), "utf8"),
+        };
+      }),
   );
 }
 
 export async function readStoredArticle(slug: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
-    const article = await readGitHubFile(slug);
-    return article ? { slug, markdown: article.markdown } : null;
+    const markdown = await readGitHubFile(slug, "md");
+    if (markdown) return { slug, markdown: markdown.markdown, extension: "md" as const, sha: markdown.sha };
+    const mdx = await readGitHubFile(slug, "mdx");
+    return mdx ? { slug, markdown: mdx.markdown, extension: "mdx" as const, sha: mdx.sha } : null;
   }
-  try {
-    return { slug, markdown: await fs.readFile(localPath(slug), "utf8") };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
+  for (const extension of ["md", "mdx"] as const) {
+    try {
+      return { slug, markdown: await fs.readFile(localPath(slug, extension), "utf8"), extension };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
   }
+  return null;
 }
 
 export async function createArticle(slug: string, markdown: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
-    if (await readGitHubFile(slug)) throw new Error("An article with this slug already exists.");
+    if (await readStoredArticle(slug)) throw new Error("An article with this slug already exists.");
     return writeGitHubFile(slug, markdown);
   }
+  if (await readStoredArticle(slug)) throw new Error("An article with this slug already exists.");
   await fs.mkdir(path.dirname(localPath(slug)), { recursive: true });
   await fs.writeFile(localPath(slug), markdown, { encoding: "utf8", flag: "wx" });
   return { destination: "local" as const, path: path.relative(process.cwd(), localPath(slug)) };
@@ -144,22 +168,26 @@ export async function createArticle(slug: string, markdown: string) {
 export async function updateArticle(slug: string, markdown: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
-    const article = await readGitHubFile(slug);
-    if (!article) throw new Error("Article not found.");
-    return writeGitHubFile(slug, markdown, article.sha);
+    const article = await readStoredArticle(slug);
+    if (!article?.sha) throw new Error("Article not found.");
+    return writeGitHubFile(slug, markdown, article.sha, article.extension);
   }
-  if (!(await readStoredArticle(slug))) throw new Error("Article not found.");
-  await fs.writeFile(localPath(slug), markdown, "utf8");
-  return { destination: "local" as const, path: path.relative(process.cwd(), localPath(slug)) };
+  const article = await readStoredArticle(slug);
+  if (!article) throw new Error("Article not found.");
+  await fs.writeFile(localPath(slug, article.extension), markdown, "utf8");
+  return {
+    destination: "local" as const,
+    path: path.relative(process.cwd(), localPath(slug, article.extension)),
+  };
 }
 
 export async function deleteArticle(slug: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
     const config = githubConfig();
-    const article = await readGitHubFile(slug);
-    if (!article) throw new Error("Article not found.");
-    const { url } = githubFileUrl(config.base, config.directory, slug);
+    const article = await readStoredArticle(slug);
+    if (!article?.sha) throw new Error("Article not found.");
+    const { url } = githubFileUrl(config.base, config.directory, slug, article.extension);
     const response = await fetch(url, {
       method: "DELETE",
       headers: { ...config.headers, "Content-Type": "application/json" },
@@ -171,13 +199,21 @@ export async function deleteArticle(slug: string) {
     });
     if (!response.ok)
       throw new Error(`GitHub delete failed (${response.status}): ${(await response.text()).slice(0, 300)}`);
-    return { destination: "github" as const, path: article.filePath };
+    return {
+      destination: "github" as const,
+      path: `${config.directory}/${slug}.${article.extension}`,
+    };
   }
+  const article = await readStoredArticle(slug);
+  if (!article) throw new Error("Article not found.");
   try {
-    await fs.unlink(localPath(slug));
+    await fs.unlink(localPath(slug, article.extension));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new Error("Article not found.");
     throw error;
   }
-  return { destination: "local" as const, path: path.relative(process.cwd(), localPath(slug)) };
+  return {
+    destination: "local" as const,
+    path: path.relative(process.cwd(), localPath(slug, article.extension)),
+  };
 }
