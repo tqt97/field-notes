@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getPosts, isValidPostDate } from "@/lib/posts";
+import { getSiteUrl } from "@/lib/constants";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.SITE_URL ?? "http://localhost:3000";
+  const base = getSiteUrl();
   const posts = (await getPosts()).filter((post) => isValidPostDate(post.date));
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },

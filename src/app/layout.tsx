@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { DEFAULT_COVER } from "@/lib/constants";
-const site = process.env.SITE_URL ?? "http://localhost:3000";
+import { DEFAULT_COVER, getSiteUrl } from "@/lib/constants";
+const site = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: "Fieldnotes — Ghi chép về công nghệ & công việc", template: "%s | Fieldnotes" },

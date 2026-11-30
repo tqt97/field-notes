@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/constants";
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.SITE_URL ?? "http://localhost:3000";
+  const base = getSiteUrl();
   return {
-    rules: [
-      { userAgent: "*", allow: "/", disallow: "/admin" },
-      { userAgent: "*", disallow: "/api/" },
-    ],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }],
     host: base,
     sitemap: `${base}/sitemap.xml`,
   };

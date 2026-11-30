@@ -1,6 +1,7 @@
 import { getPosts, isValidPostDate } from "@/lib/posts";
+import { getSiteUrl } from "@/lib/constants";
 export async function GET() {
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = getSiteUrl();
   const posts = (await getPosts()).filter((post) => isValidPostDate(post.date));
   const esc = (s: string) =>
     s
