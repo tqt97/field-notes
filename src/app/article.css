@@ -104,6 +104,38 @@
   margin-top: 0.75em;
   margin-bottom: 0.75em;
 }
+.prose blockquote.callout {
+  position: relative;
+  margin: 1.5rem 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  padding: 10px 15px 10px 15px;
+  color: var(--ink);
+  font-size: 0.94em;
+  font-style: normal;
+}
+.prose blockquote.callout-important {
+  border-color: color-mix(in srgb, #d97706 30%, var(--line));
+  border-left-color: #d97706;
+  background: color-mix(in srgb, #d97706 7%, var(--surface));
+}
+.prose blockquote.callout-warning {
+  border-color: color-mix(in srgb, #dc2626 30%, var(--line));
+  border-left-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 6%, var(--surface));
+}
+.prose blockquote.callout > :first-child {
+  margin-top: 0;
+}
+.prose blockquote.callout > :last-child {
+  margin-bottom: 0;
+}
+.prose blockquote.callout p:first-of-type::before,
+.prose blockquote.callout p:last-of-type::after {
+  content: none;
+}
 .prose h2,
 .prose h3 {
   scroll-margin-top: 90px;

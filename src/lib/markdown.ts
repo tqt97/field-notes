@@ -6,11 +6,64 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeStringify from "rehype-stringify";
 import rehypeHighlight from "rehype-highlight";
+
+type HastNode = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, string | string[] | undefined>;
+  children?: HastNode[];
+};
+
+function textContent(node: HastNode): string {
+  return node.value ?? node.children?.map(textContent).join("") ?? "";
+}
+
+function stripPrefix(node: HastNode, length: number): number {
+  if (node.type === "text" && node.value) {
+    const removed = Math.min(length, node.value.length);
+    node.value = node.value.slice(removed);
+    return length - removed;
+  }
+
+  let remaining = length;
+  for (const child of node.children ?? []) {
+    if (remaining === 0) break;
+    remaining = stripPrefix(child, remaining);
+  }
+  return remaining;
+}
+
+function rehypeCallouts() {
+  return (tree: HastNode) => {
+    const visit = (node: HastNode) => {
+      if (node.tagName === "blockquote") {
+        const firstParagraph = node.children?.find((child) => child.tagName === "p");
+        const marker = firstParagraph?.tagName === "p"
+          ? /^\[!(NOTE|IMPORTANT|WARNING)\]\s*/i.exec(textContent(firstParagraph))
+          : null;
+
+        if (marker && firstParagraph) {
+          const kind = marker[1].toLowerCase();
+          stripPrefix(firstParagraph, marker[0].length);
+          node.properties ??= {};
+          node.properties.className = ["callout", `callout-${kind}`];
+        }
+      }
+
+      node.children?.forEach(visit);
+    };
+
+    visit(tree);
+  };
+}
+
 export async function renderMarkdown(markdown: string) {
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype)
+    .use(rehypeCallouts)
     .use(rehypeSlug)
     .use(rehypeHighlight, {
       detect: true,
