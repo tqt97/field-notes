@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export function CodeCopyButton() {
+  const [message, setMessage] = useState("");
+  const timeoutRef = useRef<number | null>(null);
+  useEffect(() => {
+    const blocks = document.querySelectorAll<HTMLElement>(".prose pre");
+    const cleanups: (() => void)[] = [];
+
+    blocks.forEach((block) => {
+      if (block.querySelector(".code-copy-button")) return;
+      const code = block.querySelector("code");
+      const languageClass = [...(code?.classList ?? [])].find((name) => name.startsWith("language-"));
+      const language = languageClass?.replace("language-", "") ?? "code";
+      const languageNames: Record<string, string> = {
+        bash: "Bash",
+        css: "CSS",
+        diff: "Diff",
+        html: "HTML",
+        javascript: "JavaScript",
+        js: "JavaScript",
+        json: "JSON",
+        php: "PHP",
+        python: "Python",
+        rust: "Rust",
+        sql: "SQL",
+        ts: "TypeScript",
+        typescript: "TypeScript",
+        tsx: "TSX",
+        yaml: "YAML",
+      };
+      const languageLabel = document.createElement("span");
+      languageLabel.className = "code-language-label";
+      languageLabel.textContent = languageNames[language] ?? language.toUpperCase();
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "code-copy-button";
+      button.setAttribute("aria-label", "Copy code");
+      button.title = "Copy code";
+      button.innerHTML = '<span class="code-copy-icon"></span><span class="code-copy-label">Copy</span>';
+
+      const copy = async () => {
+        const code = block.querySelector("code")?.textContent ?? block.textContent ?? "";
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = code;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.append(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            textarea.remove();
+          }
+          button.classList.add("is-copied");
+          setMessage("Đã copy đoạn code");
+          button.setAttribute("aria-label", "Code copied");
+          button.title = "Code copied";
+          button.querySelector(".code-copy-label")!.textContent = "Copied";
+          timeoutRef.current = window.setTimeout(() => {
+            button.classList.remove("is-copied");
+            button.setAttribute("aria-label", "Copy code");
+            button.title = "Copy code";
+            button.querySelector(".code-copy-label")!.textContent = "Copy";
+            setMessage("");
+          }, 1600);
+        } catch {
+          setMessage("Không thể copy đoạn code");
+          button.querySelector(".code-copy-label")!.textContent = "Failed";
+        }
+      };
+
+      button.addEventListener("click", copy);
+      block.append(languageLabel);
+      block.append(button);
+      cleanups.push(() => button.removeEventListener("click", copy));
+    });
+
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+      if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  return (
+    <div className={`code-copy-toast ${message ? "is-visible" : ""}`} role="status" aria-live="polite">
+      {message}
+    </div>
+  );
+}
