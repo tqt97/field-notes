@@ -7,6 +7,7 @@ import { articleMarkdown, articleSlug } from "@/lib/admin-articles";
 import { createArticle, listStoredArticles } from "@/lib/storage";
 
 export const runtime = "nodejs";
+const privateHeaders = { "Cache-Control": "private, no-store" };
 
 async function isAuthorized() {
   const jar = await cookies();
@@ -14,7 +15,8 @@ async function isAuthorized() {
 }
 
 export async function GET() {
-  if (!(await isAuthorized())) return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+  if (!(await isAuthorized()))
+    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401, headers: privateHeaders });
   try {
     const articles = await listStoredArticles();
     const posts = articles
@@ -32,11 +34,11 @@ export async function GET() {
         };
       })
       .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "vi"));
-    return NextResponse.json({ posts });
+    return NextResponse.json({ posts }, { headers: privateHeaders });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Không thể tải danh sách bài viết." },
-      { status: 500 },
+      { status: 500, headers: privateHeaders },
     );
   }
 }

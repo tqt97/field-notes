@@ -4,11 +4,12 @@ import { COOKIE_NAME, validSession } from "@/lib/auth";
 import { renderMarkdown } from "@/lib/markdown";
 
 export const runtime = "nodejs";
+const privateHeaders = { "Cache-Control": "private, no-store" };
 
 export async function POST(req: Request) {
   const jar = await cookies();
   if (!validSession(jar.get(COOKIE_NAME)?.value))
-    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401, headers: privateHeaders });
 
   let content: unknown;
   try {
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
 
   try {
     const { html } = await renderMarkdown(content);
-    return NextResponse.json({ html }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ html }, { headers: privateHeaders });
   } catch {
     return NextResponse.json({ error: "Không thể tạo bản xem trước." }, { status: 400 });
   }

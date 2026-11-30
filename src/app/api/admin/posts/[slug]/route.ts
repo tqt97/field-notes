@@ -6,6 +6,7 @@ import { articleMarkdown, parseStoredArticle } from "@/lib/admin-articles";
 import { deleteArticle, readStoredArticle, updateArticle } from "@/lib/storage";
 
 export const runtime = "nodejs";
+const privateHeaders = { "Cache-Control": "private, no-store" };
 
 async function isAuthorized() {
   const jar = await cookies();
@@ -17,17 +18,26 @@ function validSlug(slug: string) {
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
-  if (!(await isAuthorized())) return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+  if (!(await isAuthorized()))
+    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401, headers: privateHeaders });
   const { slug } = await params;
-  if (!validSlug(slug)) return NextResponse.json({ error: "Slug không hợp lệ." }, { status: 400 });
+  if (!validSlug(slug))
+    return NextResponse.json({ error: "Slug không hợp lệ." }, { status: 400, headers: privateHeaders });
   try {
     const article = await readStoredArticle(slug);
-    if (!article) return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
-    return NextResponse.json({ article: parseStoredArticle(slug, article.markdown) });
+    if (!article)
+      return NextResponse.json(
+        { error: "Không tìm thấy bài viết." },
+        { status: 404, headers: privateHeaders },
+      );
+    return NextResponse.json(
+      { article: parseStoredArticle(slug, article.markdown) },
+      { headers: privateHeaders },
+    );
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Không thể đọc bài viết." },
-      { status: 500 },
+      { status: 500, headers: privateHeaders },
     );
   }
 }

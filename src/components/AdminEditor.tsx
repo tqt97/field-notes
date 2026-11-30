@@ -92,6 +92,7 @@ const toolbar: Tool[] = [
 
 export function AdminEditor() {
   const [logged, setLogged] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [password, setPassword] = useState("");
   const [form, setForm] = useState<Fields>(emptyForm);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -106,23 +107,33 @@ export function AdminEditor() {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const loadPosts = useCallback(async () => {
+  const loadPosts = useCallback(async (silentUnauthorized = false) => {
     setLoadingPosts(true);
     try {
       const response = await fetch("/api/admin/posts", { cache: "no-store" });
       const result = await response.json();
+      if (response.status === 401 && silentUnauthorized) return false;
       if (!response.ok) throw new Error(result.error ?? "Không thể tải danh sách bài viết.");
       setPosts(result.posts);
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Không thể tải danh sách bài viết.");
+      return false;
     } finally {
       setLoadingPosts(false);
     }
   }, []);
 
   useEffect(() => {
-    if (logged) void loadPosts();
-  }, [logged, loadPosts]);
+    let active = true;
+    void loadPosts(true).then((authenticated) => {
+      if (active && authenticated) setLogged(true);
+      if (active) setCheckingSession(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadPosts]);
 
   useEffect(() => {
     if (!preview) return;
@@ -162,8 +173,11 @@ export function AdminEditor() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
     });
-    if (response.ok) setLogged(true);
-    else setMessage("Mật khẩu không đúng hoặc ADMIN_PASSWORD chưa được cấu hình.");
+    if (response.ok) {
+      setPassword("");
+      setLogged(true);
+      void loadPosts();
+    } else setMessage("Mật khẩu không đúng hoặc ADMIN_PASSWORD chưa được cấu hình.");
   }
 
   async function logout() {
@@ -305,6 +319,13 @@ export function AdminEditor() {
       setBusy(false);
     }
   }
+
+  if (checkingSession)
+    return (
+      <main className="grid min-h-screen place-items-center px-5">
+        <p className="text-sm text-[var(--muted)]">Đang kiểm tra phiên quản trị…</p>
+      </main>
+    );
 
   if (!logged)
     return (
