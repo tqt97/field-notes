@@ -14,6 +14,7 @@ type HastNode = {
   properties?: Record<string, string | string[] | undefined>;
   children?: HastNode[];
 };
+type TocItem = { depth: number; text: string; id: string };
 
 function textContent(node: HastNode): string {
   return node.value ?? node.children?.map(textContent).join("") ?? "";
@@ -39,9 +40,10 @@ function rehypeCallouts() {
     const visit = (node: HastNode) => {
       if (node.tagName === "blockquote") {
         const firstParagraph = node.children?.find((child) => child.tagName === "p");
-        const marker = firstParagraph?.tagName === "p"
-          ? /^\[!(NOTE|IMPORTANT|WARNING)\]\s*/i.exec(textContent(firstParagraph))
-          : null;
+        const marker =
+          firstParagraph?.tagName === "p"
+            ? /^\[!(NOTE|IMPORTANT|WARNING)\]\s*/i.exec(textContent(firstParagraph))
+            : null;
 
         if (marker && firstParagraph) {
           const kind = marker[1].toLowerCase();
@@ -58,13 +60,57 @@ function rehypeCallouts() {
   };
 }
 
-export async function renderMarkdown(markdown: string) {
-  const file = await unified()
+function isSafeMarkdownUrl(value: string) {
+  const url = value.trim().replace(/[\u0000-\u001f\u007f]/g, "");
+  if (!url || url.startsWith("//")) return false;
+  if (/^(https?:|mailto:|tel:|#)/i.test(url)) return true;
+  if (/^[a-z][a-z\d+.-]*:/i.test(url)) return false;
+  return true;
+}
+
+function rehypeSafeUrls() {
+  return (tree: HastNode) => {
+    const visit = (node: HastNode) => {
+      if (node.properties) {
+        for (const key of ["href", "src"]) {
+          const value = node.properties[key];
+          if (typeof value === "string" && !isSafeMarkdownUrl(value)) delete node.properties[key];
+        }
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
+function markdownProcessor() {
+  return unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypeCallouts)
-    .use(rehypeSlug)
+    .use(rehypeSafeUrls)
+    .use(rehypeSlug);
+}
+
+function rehypeCollectToc(items: TocItem[]) {
+  return (tree: HastNode) => {
+    const visit = (node: HastNode) => {
+      if (node.tagName === "h2" || node.tagName === "h3") {
+        const id = node.properties?.id;
+        if (typeof id === "string")
+          items.push({ depth: node.tagName === "h2" ? 2 : 3, text: textContent(node).trim(), id });
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
+export async function renderMarkdown(markdown: string) {
+  const toc: TocItem[] = [];
+  const file = await markdownProcessor()
+    .use(rehypeCollectToc, toc)
     .use(rehypeHighlight, {
       detect: true,
       subset: [
@@ -87,30 +133,5 @@ export async function renderMarkdown(markdown: string) {
     .use(rehypeAutolinkHeadings, { behavior: "wrap" })
     .use(rehypeStringify)
     .process(markdown);
-  return String(file);
-}
-function slugifyHeading(text: string, used: Map<string, number>) {
-  const base = text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .trim()
-    .replace(/\s+/g, "-");
-  const count = used.get(base) ?? 0;
-  used.set(base, count + 1);
-  return count === 0 ? base : `${base}-${count}`;
-}
-export function makeToc(markdown: string) {
-  const used = new Map<string, number>();
-  return markdown.split(/\r?\n/).flatMap((line) => {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line);
-    if (!match) return [];
-    const text = match[2].replace(/[*_`~]/g, "").trim();
-    return [
-      {
-        depth: match[1].length,
-        text,
-        id: slugifyHeading(text, used),
-      },
-    ];
-  });
+  return { html: String(file), toc };
 }

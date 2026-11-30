@@ -4,8 +4,8 @@ import Image from "next/image";
 import "../../article.css";
 import type { Metadata } from "next";
 import { getPost, getPosts, isValidPostDate } from "@/lib/posts";
-import { DEFAULT_COVER } from "@/lib/constants";
-import { makeToc, renderMarkdown } from "@/lib/markdown";
+import { DEFAULT_COVER, getSiteUrl } from "@/lib/constants";
+import { renderMarkdown } from "@/lib/markdown";
 import { ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
 import { CodeCopyButton } from "@/components/CodeCopyButton";
 import { SiteFooter, SiteHeader } from "@/components/SiteShell";
@@ -62,8 +62,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   const all = await getPosts();
   const post = all.find((p) => p.slug === slug);
   if (!post) notFound();
-  const html = await renderMarkdown(post.content);
-  const toc = makeToc(post.content);
+  const { html, toc } = await renderMarkdown(post.content);
   const sameCategory = all.filter((p) => p.category === post.category);
   const idx = sameCategory.findIndex((p) => p.slug === slug);
   const prev = sameCategory[idx + 1];
@@ -73,7 +72,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
       (p) => p.slug !== slug && (p.category === post.category || p.tags.some((t) => post.tags.includes(t))),
     )
     .slice(0, 3);
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = getSiteUrl();
   const cover = post.cover ?? DEFAULT_COVER;
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
