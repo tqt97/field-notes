@@ -1,9 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 type GitHubFile = { sha: string; content: string };
 type ArticleExtension = "md" | "mdx";
-type StoredArticle = { slug: string; markdown: string; extension: ArticleExtension; sha?: string };
+type StoredArticle = {
+  slug: string;
+  markdown: string;
+  extension: ArticleExtension;
+  revision: string;
+  sha?: string;
+};
+export type ArticleRevision = { filename: string; createdAt: string };
 
 function validateSlug(slug: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("Invalid article slug.");
@@ -59,6 +67,7 @@ async function readGitHubFile(slug: string, extension: ArticleExtension = "md") 
     sha: file.sha,
     filePath,
     extension,
+    revision: file.sha,
     markdown: Buffer.from(file.content, "base64").toString("utf8"),
   };
 }
@@ -105,7 +114,7 @@ export async function listStoredArticles(): Promise<StoredArticle[]> {
           const slug = match[1];
           const extension = match[2] as ArticleExtension;
           const article = await readGitHubFile(slug, extension);
-          return article ? { slug, markdown: article.markdown, extension } : null;
+          return article ? { slug, markdown: article.markdown, extension, revision: article.revision } : null;
         }),
     ).then((articles) => articles.filter((article): article is StoredArticle => article !== null));
   }
@@ -130,6 +139,7 @@ export async function listStoredArticles(): Promise<StoredArticle[]> {
           slug: match[1],
           extension: match[2] as ArticleExtension,
           markdown: await fs.readFile(path.join(root, file), "utf8"),
+          revision: "",
         };
       }),
   );
@@ -139,13 +149,23 @@ export async function readStoredArticle(slug: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
     const markdown = await readGitHubFile(slug, "md");
-    if (markdown) return { slug, markdown: markdown.markdown, extension: "md" as const, sha: markdown.sha };
+    if (markdown)
+      return {
+        slug,
+        markdown: markdown.markdown,
+        extension: "md" as const,
+        revision: markdown.revision,
+        sha: markdown.sha,
+      };
     const mdx = await readGitHubFile(slug, "mdx");
-    return mdx ? { slug, markdown: mdx.markdown, extension: "mdx" as const, sha: mdx.sha } : null;
+    return mdx
+      ? { slug, markdown: mdx.markdown, extension: "mdx" as const, revision: mdx.revision, sha: mdx.sha }
+      : null;
   }
   for (const extension of ["md", "mdx"] as const) {
     try {
-      return { slug, markdown: await fs.readFile(localPath(slug, extension), "utf8"), extension };
+      const markdown = await fs.readFile(localPath(slug, extension), "utf8");
+      return { slug, markdown, extension, revision: createHash("sha256").update(markdown).digest("hex") };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
@@ -165,15 +185,64 @@ export async function createArticle(slug: string, markdown: string) {
   return { destination: "local" as const, path: path.relative(process.cwd(), localPath(slug)) };
 }
 
-export async function updateArticle(slug: string, markdown: string) {
+export async function updateArticle(slug: string, markdown: string, expectedRevision?: string) {
   validateSlug(slug);
   if (process.env.ARTICLE_STORAGE === "github") {
     const article = await readStoredArticle(slug);
     if (!article?.sha) throw new Error("Article not found.");
+    if (expectedRevision && expectedRevision !== article.revision) throw new Error("Article conflict.");
     return writeGitHubFile(slug, markdown, article.sha, article.extension);
   }
   const article = await readStoredArticle(slug);
   if (!article) throw new Error("Article not found.");
+  if (expectedRevision && expectedRevision !== article.revision) throw new Error("Article conflict.");
+  const revisionDir = path.join(process.cwd(), ".data", "revisions", slug);
+  await fs.mkdir(revisionDir, { recursive: true });
+  await fs.writeFile(
+    path.join(revisionDir, `${new Date().toISOString().replace(/[:.]/g, "-")}.md`),
+    article.markdown,
+    "utf8",
+  );
+  await fs.writeFile(localPath(slug, article.extension), markdown, "utf8");
+  return {
+    destination: "local" as const,
+    path: path.relative(process.cwd(), localPath(slug, article.extension)),
+  };
+}
+
+export async function listArticleRevisions(slug: string): Promise<ArticleRevision[]> {
+  validateSlug(slug);
+  const directory = path.join(process.cwd(), ".data", "revisions", slug);
+  try {
+    const files = await fs.readdir(directory);
+    return files
+      .filter((filename) => /^[\dTZ-]+\.md$/.test(filename))
+      .sort((a, b) => b.localeCompare(a))
+      .map((filename) => ({
+        filename,
+        createdAt: filename.slice(0, -3).replace(/T/, " ").replace(/-/g, ":"),
+      }));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+export async function restoreArticleRevision(slug: string, filename: string, expectedRevision?: string) {
+  validateSlug(slug);
+  if (!/^[\dTZ-]+\.md$/.test(filename)) throw new Error("Invalid revision filename.");
+  const article = await readStoredArticle(slug);
+  if (!article) throw new Error("Article not found.");
+  if (expectedRevision && expectedRevision !== article.revision) throw new Error("Article conflict.");
+  const revisionPath = path.join(process.cwd(), ".data", "revisions", slug, filename);
+  const markdown = await fs.readFile(revisionPath, "utf8");
+  const revisionDir = path.dirname(revisionPath);
+  await fs.mkdir(revisionDir, { recursive: true });
+  await fs.writeFile(
+    path.join(revisionDir, `${new Date().toISOString().replace(/[:.]/g, "-")}.md`),
+    article.markdown,
+    "utf8",
+  );
   await fs.writeFile(localPath(slug, article.extension), markdown, "utf8");
   return {
     destination: "local" as const,

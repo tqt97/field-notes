@@ -24,6 +24,7 @@ export type ArticleFields = {
   cover: string;
   updated: string;
   published: boolean;
+  revision?: string;
 };
 
 export function articleSlug(input: unknown) {
@@ -69,7 +70,7 @@ export function articleMarkdown(input: unknown, slug: string) {
   return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\ndate: ${JSON.stringify(date)}\ncategory: ${JSON.stringify(category)}\ntags: ${JSON.stringify(tags)}\n${optionalMetadata ? `${optionalMetadata}\n` : ""}published: ${data.published !== false}\n---\n\n${content}\n`;
 }
 
-export function parseStoredArticle(slug: string, markdown: string) {
+export function parseStoredArticle(slug: string, markdown: string, revision = "") {
   const { data, content } = matter(markdown);
   return {
     title: String(data.title ?? slug),
@@ -88,5 +89,6 @@ export function parseStoredArticle(slug: string, markdown: string) {
         ? data.updated.toISOString().slice(0, 10)
         : String(data.updated ?? "").slice(0, 10),
     published: data.published !== false,
+    revision,
   };
 }

@@ -4,6 +4,14 @@ import { cookies } from "next/headers";
 import { COOKIE_NAME, validSession } from "@/lib/auth";
 import { articleMarkdown, parseStoredArticle } from "@/lib/admin-articles";
 import { deleteArticle, readStoredArticle, updateArticle } from "@/lib/storage";
+import { writeAuditEvent } from "@/lib/audit-log";
+import {
+  ARTICLE_BODY_LIMIT,
+  InvalidJsonBodyError,
+  RequestBodyTooLargeError,
+  readJsonWithinLimit,
+  requestOriginAllowed,
+} from "@/lib/request-security";
 
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -31,7 +39,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         { status: 404, headers: privateHeaders },
       );
     return NextResponse.json(
-      { article: parseStoredArticle(slug, article.markdown) },
+      { article: parseStoredArticle(slug, article.markdown, article.revision) },
       { headers: privateHeaders },
     );
   } catch (error) {
@@ -44,23 +52,41 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
 
 export async function PUT(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (!(await isAuthorized())) return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+  if (!requestOriginAllowed(req))
+    return NextResponse.json({ error: "Nguồn yêu cầu không hợp lệ." }, { status: 403 });
   const { slug } = await params;
   if (!validSlug(slug)) return NextResponse.json({ error: "Slug không hợp lệ." }, { status: 400 });
   try {
-    let data: unknown;
     try {
-      data = await req.json();
-    } catch {
-      return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+      const data = await readJsonWithinLimit<unknown>(req, ARTICLE_BODY_LIMIT);
+      const markdown = articleMarkdown(data, slug);
+      const revision =
+        data &&
+        typeof data === "object" &&
+        !Array.isArray(data) &&
+        typeof (data as Record<string, unknown>).revision === "string"
+          ? ((data as Record<string, unknown>).revision as string)
+          : undefined;
+      const result = await updateArticle(slug, markdown, revision);
+      revalidateTag("posts");
+      await writeAuditEvent({ action: "article.update", success: true, slug });
+      return NextResponse.json({ ...result, slug });
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError)
+        return NextResponse.json({ error: "Nội dung bài viết vượt quá giới hạn 256 KB." }, { status: 413 });
+      if (error instanceof InvalidJsonBodyError)
+        return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+      throw error;
     }
-    const markdown = articleMarkdown(data, slug);
-    const result = await updateArticle(slug, markdown);
-    revalidateTag("posts");
-    return NextResponse.json({ ...result, slug });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể cập nhật bài viết.";
     if (message === "Article not found.")
       return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
+    if (message === "Article conflict.")
+      return NextResponse.json(
+        { error: "Bài viết đã thay đổi ở nơi khác. Hãy tải lại trước khi lưu." },
+        { status: 409 },
+      );
     const isInputError = [
       "Tiêu đề và nội dung không được để trống.",
       "Dữ liệu bài viết không hợp lệ.",
@@ -74,11 +100,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ slug: st
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (!(await isAuthorized())) return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401 });
+  if (!requestOriginAllowed(_req))
+    return NextResponse.json({ error: "Nguồn yêu cầu không hợp lệ." }, { status: 403 });
   const { slug } = await params;
   if (!validSlug(slug)) return NextResponse.json({ error: "Slug không hợp lệ." }, { status: 400 });
   try {
     const result = await deleteArticle(slug);
     revalidateTag("posts");
+    await writeAuditEvent({ action: "article.delete", success: true, slug });
     return NextResponse.json({ ...result, slug });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể xóa bài viết.";

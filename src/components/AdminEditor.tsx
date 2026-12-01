@@ -46,8 +46,11 @@ type Fields = {
   cover: string;
   updated: string;
   published: boolean;
+  revision?: string;
 };
+const DRAFT_KEY = "fieldnotes:admin-draft";
 type PostRow = { slug: string; title: string; date: string; category: string; published: boolean };
+type Revision = { filename: string; createdAt: string };
 type Tool = {
   label: string;
   icon: typeof Bold;
@@ -98,6 +101,10 @@ export function AdminEditor() {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [filter, setFilter] = useState("");
+  const [adminPage, setAdminPage] = useState(1);
+  const [adminPages, setAdminPages] = useState(1);
+  const [adminTotal, setAdminTotal] = useState(0);
+  const [revisions, setRevisions] = useState<Revision[]>([]);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [preview, setPreview] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
@@ -105,16 +112,22 @@ export function AdminEditor() {
   const [busy, setBusy] = useState(false);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [message, setMessage] = useState("");
+  const restoredDraft = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const loadPosts = useCallback(async (silentUnauthorized = false) => {
+  const loadPosts = useCallback(async (silentUnauthorized = false, page = 1, query = "") => {
     setLoadingPosts(true);
     try {
-      const response = await fetch("/api/admin/posts", { cache: "no-store" });
+      const params = new URLSearchParams({ page: String(page), pageSize: "20" });
+      if (query.trim()) params.set("q", query.trim());
+      const response = await fetch(`/api/admin/posts?${params}`, { cache: "no-store" });
       const result = await response.json();
       if (response.status === 401 && silentUnauthorized) return false;
       if (!response.ok) throw new Error(result.error ?? "Không thể tải danh sách bài viết.");
       setPosts(result.posts);
+      setAdminPage(result.pagination?.page ?? page);
+      setAdminPages(result.pagination?.pages ?? 1);
+      setAdminTotal(result.pagination?.total ?? result.posts.length);
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Không thể tải danh sách bài viết.");
@@ -134,6 +147,30 @@ export function AdminEditor() {
       active = false;
     };
   }, [loadPosts]);
+
+  useEffect(() => {
+    if (!logged || restoredDraft.current) return;
+    restoredDraft.current = true;
+    try {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (draft && !activeSlug) {
+        setForm(JSON.parse(draft) as Fields);
+        setMessage("Đã khôi phục bản nháp cục bộ.");
+      }
+    } catch {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+  }, [activeSlug, logged]);
+
+  useEffect(() => {
+    if (logged && !activeSlug) localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+  }, [activeSlug, form, logged]);
+
+  useEffect(() => {
+    if (!logged) return;
+    const timeout = window.setTimeout(() => void loadPosts(false, adminPage, filter), 180);
+    return () => window.clearTimeout(timeout);
+  }, [adminPage, filter, loadPosts, logged]);
 
   useEffect(() => {
     if (!preview) return;
@@ -176,7 +213,7 @@ export function AdminEditor() {
     if (response.ok) {
       setPassword("");
       setLogged(true);
-      void loadPosts();
+      void loadPosts(false, 1, "");
     } else setMessage("Mật khẩu không đúng hoặc ADMIN_PASSWORD chưa được cấu hình.");
   }
 
@@ -266,10 +303,34 @@ export function AdminEditor() {
       if (!response.ok) throw new Error(result.error ?? "Không thể mở bài viết.");
       setForm(result.article);
       setActiveSlug(slug);
+      const revisionsResponse = await fetch(`/api/admin/posts/${encodeURIComponent(slug)}/revisions`);
+      const revisionsResult = await revisionsResponse.json();
+      setRevisions(revisionsResponse.ok ? revisionsResult.revisions : []);
       setSlugManuallyEdited(true);
       setPreview(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Không thể mở bài viết.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restoreRevision(revision: Revision) {
+    if (!activeSlug || !window.confirm("Khôi phục revision này? Nội dung hiện tại sẽ được lưu lại trước."))
+      return;
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/admin/posts/${encodeURIComponent(activeSlug)}/revisions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: revision.filename, revision: form.revision }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Không thể khôi phục revision.");
+      await editArticle(activeSlug);
+      setMessage("Đã khôi phục revision.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Không thể khôi phục revision.");
     } finally {
       setBusy(false);
     }
@@ -291,9 +352,10 @@ export function AdminEditor() {
       const slug = result.slug ?? activeSlug ?? form.slug;
       setActiveSlug(slug);
       setForm((current) => ({ ...current, slug }));
+      localStorage.removeItem(DRAFT_KEY);
       setSlugManuallyEdited(true);
       setMessage(`${activeSlug ? "Đã cập nhật" : "Đã tạo"} bài viết “${form.title}”.`);
-      await loadPosts();
+      await loadPosts(false, adminPage, filter);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Không thể lưu bài viết.");
     } finally {
@@ -408,14 +470,17 @@ export function AdminEditor() {
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">Danh sách bài viết</h2>
                 <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-xs text-[var(--muted)]">
-                  {posts.length}
+                  {adminTotal}
                 </span>
               </div>
               <label className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-[var(--muted)]">
                 <Search size={15} />
                 <input
                   value={filter}
-                  onChange={(event) => setFilter(event.target.value)}
+                  onChange={(event) => {
+                    setFilter(event.target.value);
+                    setAdminPage(1);
+                  }}
                   placeholder="Tìm bài viết"
                   className="min-w-0 flex-1 bg-transparent text-sm text-[var(--ink)] outline-none"
                 />
@@ -475,6 +540,29 @@ export function AdminEditor() {
                 </p>
               )}
             </div>
+            {adminPages > 1 && (
+              <div className="flex items-center justify-between border-t border-[var(--line)] p-3 text-xs text-[var(--muted)]">
+                <button
+                  type="button"
+                  disabled={adminPage <= 1 || loadingPosts}
+                  onClick={() => setAdminPage((page) => page - 1)}
+                  className="rounded-md border border-[var(--line)] px-2 py-1 disabled:opacity-40"
+                >
+                  Trước
+                </button>
+                <span>
+                  {adminPage} / {adminPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={adminPage >= adminPages || loadingPosts}
+                  onClick={() => setAdminPage((page) => page + 1)}
+                  className="rounded-md border border-[var(--line)] px-2 py-1 disabled:opacity-40"
+                >
+                  Sau
+                </button>
+              </div>
+            )}
           </section>
 
           <form id="admin-post-form" onSubmit={save} className="min-w-0 space-y-5">
@@ -652,6 +740,24 @@ export function AdminEditor() {
               Đặt <code>ARTICLE_STORAGE=local</code> để quản lý file trong content/posts; đặt{" "}
               <code>github</code> để lưu trực tiếp lên GitHub và tự triển khai.
             </div>
+            {activeSlug && revisions.length > 0 && (
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <h2 className="font-semibold">Lịch sử phiên bản</h2>
+                <div className="mt-3 space-y-2">
+                  {revisions.slice(0, 10).map((revision) => (
+                    <button
+                      key={revision.filename}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void restoreRevision(revision)}
+                      className="block w-full rounded-md border border-[var(--line)] px-3 py-2 text-left text-xs text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
+                    >
+                      Khôi phục · {revision.createdAt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       </div>
