@@ -4,7 +4,7 @@ import Image from "next/image";
 import "../../article.css";
 import type { Metadata } from "next";
 import { getPost, getPosts, isValidPostDate } from "@/lib/posts";
-import { DEFAULT_COVER, getSiteUrl } from "@/lib/constants";
+import { DEFAULT_COVER, coversEnabled, getSiteUrl } from "@/lib/constants";
 import { renderMarkdown } from "@/lib/markdown";
 import { ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
 import { CodeCopyButton } from "@/components/CodeCopyButton";
@@ -33,13 +33,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           ? { modifiedTime: p.date }
           : {}),
       tags: p.tags,
-      images: [p.cover ?? DEFAULT_COVER],
+      ...(coversEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: p.title,
       description: p.description,
-      images: [p.cover ?? DEFAULT_COVER],
+      ...(coversEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
     },
   };
 }
@@ -60,7 +60,7 @@ function DateLabel({ value }: { value: string }) {
 export default async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const all = await getPosts();
-  const post = all.find((p) => p.slug === slug);
+  const post = await getPost(slug);
   if (!post) notFound();
   const { html, toc } = await renderMarkdown(post.content);
   const sameCategory = all.filter((p) => p.category === post.category);
@@ -88,7 +88,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     wordCount: post.wordCount,
     author: { "@type": "Person", name: "Fieldnotes" },
     mainEntityOfPage: `${site}/blog/${post.slug}`,
-    image: [cover],
+    ...(coversEnabled() ? { image: [cover] } : {}),
   })
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -109,7 +109,16 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
           </div>
           <h1>{post.title}</h1>
           <p className="article-description">{post.description}</p>
-          <Image src={cover} alt={post.title} className="article-cover" width={1774} height={887} priority />
+          {coversEnabled() && (
+            <Image
+              src={cover}
+              alt={post.title}
+              className="article-cover"
+              width={1774}
+              height={887}
+              priority
+            />
+          )}
           <div className="article-tags">
             {post.tags.map((tag) => (
               <Link key={tag} href={`/?tag=${encodeURIComponent(tag)}#articles`}>

@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { DEFAULT_COVER, getSiteUrl } from "@/lib/constants";
+import { DEFAULT_COVER, coversEnabled, getSiteUrl } from "@/lib/constants";
 const site = getSiteUrl();
+const coverMetadata = coversEnabled()
+  ? {
+      images: [
+        {
+          url: DEFAULT_COVER,
+          width: 1774,
+          height: 887,
+          alt: "Fieldnotes — Ghi chép về công nghệ & công việc",
+        },
+      ],
+    }
+  : {};
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: "Fieldnotes — Ghi chép về công nghệ & công việc", template: "%s | Fieldnotes" },
   description: "Ghi chép thực tế về phần mềm, nghề phát triển sản phẩm và những điều đáng lưu giữ.",
   applicationName: "Fieldnotes",
-  keywords: ["công nghệ", "phần mềm", "PHP", "Laravel", "JavaScript", "kỹ năng phát triển sản phẩm"],
+  keywords: ["công nghệ", "phần mềm", "hệ thống", "sản phẩm số", "phát triển sản phẩm", "tư duy kỹ thuật"],
   authors: [{ name: "Fieldnotes", url: site }],
   creator: "Fieldnotes",
   publisher: "Fieldnotes",
@@ -28,15 +40,13 @@ export const metadata: Metadata = {
     title: "Fieldnotes",
     description: "Ghi chép về công nghệ & công việc.",
     url: site,
-    images: [
-      { url: DEFAULT_COVER, width: 1774, height: 887, alt: "Fieldnotes — Ghi chép về công nghệ & công việc" },
-    ],
+    ...coverMetadata,
   },
   twitter: {
     card: "summary_large_image",
     title: "Fieldnotes — Ghi chép về công nghệ & công việc",
     description: "Ghi chép về công nghệ & công việc.",
-    images: [DEFAULT_COVER],
+    ...(coversEnabled() ? { images: [DEFAULT_COVER] } : {}),
   },
   robots: { index: true, follow: true },
 };

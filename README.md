@@ -15,7 +15,7 @@ Blog Markdown có trang admin tự quản lý, thiết kế đọc bài gọn nh
 - Tìm kiếm bài, lọc category và tag, phân trang phía client.
 - RSS tại `/feed.xml`; thời gian hiển thị theo `Asia/Ho_Chi_Minh` và locale `vi-VN`.
 - Đếm từ; điều hướng bài trước/sau cùng category; tags có thể nhấn để lọc; bài liên quan.
-- Trang chủ responsive với hero, card bài viết và ảnh cover SVG nhẹ. Ảnh nằm trong `public/images`.
+- Trang chủ responsive với hero technical và timeline bài viết; cover là tính năng opt-in và mặc định tắt.
 
 ## Chạy local
 
@@ -43,6 +43,7 @@ ARTICLE_STORAGE=local
 ADMIN_PASSWORD=<chuỗi ngẫu nhiên dài>
 SITE_URL=https://blog.example.com
 IMAGE_HOSTS=images.example.com,cdn.example.com
+ENABLE_COVERS=false
 ```
 
 Khi tạo, sửa hoặc xóa bài, server thay đổi file Markdown trong `content/posts/<slug>.md`. Thư mục này cần quyền ghi cho user chạy ứng dụng và phải nằm trên ổ đĩa persistent. Nếu dùng container, mount volume cho thư mục nội dung để file không mất khi container được thay thế.
@@ -59,6 +60,7 @@ GITHUB_BRANCH=main
 GITHUB_CONTENT_PATH=content/posts
 SITE_URL=https://blog.example.com
 IMAGE_HOSTS=images.example.com,cdn.example.com
+ENABLE_COVERS=false
 ```
 
 Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Admin đọc danh sách/bài viết qua GitHub Contents API; thao tác tạo, sửa và xóa tạo commit cho `content/posts/<slug>.md`, rồi push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn. Nếu cover dùng host ngoài, khai báo danh sách hostname HTTPS được phép trong `IMAGE_HOSTS`, phân cách bằng dấu phẩy; ảnh trong `public/` không cần cấu hình này.
@@ -80,7 +82,7 @@ published: true
 ---
 ```
 
-Admin hỗ trợ quản lý title, description, date, category, tags, trạng thái `published`, ngày `updated` và `cover`. Đặt ảnh đã nén trong `public/images` (khuyên dùng WebP/AVIF) hoặc dùng URL tuyệt đối. Khai báo cover theo đường dẫn public như `/images/cover.webp`; dùng kích thước gần 1200×630 cho social preview. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
+Admin hỗ trợ quản lý title, description, date, category, tags, trạng thái `published` và ngày `updated`. Cover được tắt mặc định bằng `ENABLE_COVERS=false`; chỉ bật khi muốn dùng cover và đã khai báo `IMAGE_HOSTS` cho ảnh remote. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
 
 ## Ngày, giờ và SEO
 
