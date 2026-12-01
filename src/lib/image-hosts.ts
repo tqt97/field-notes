@@ -1,4 +1,4 @@
-import { coversEnabled } from "./constants";
+import { coversEnabled, socialImagesEnabled } from "./constants";
 
 const HOSTNAME_PATTERN =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/;
@@ -23,7 +23,7 @@ export function isAllowedCover(value: string) {
 }
 
 export function normalizeCover(value: unknown) {
-  if (!coversEnabled()) return undefined;
+  if (!coversEnabled() && !socialImagesEnabled()) return undefined;
   const cover = String(value ?? "").trim();
   return isAllowedCover(cover) ? cover || undefined : undefined;
 }

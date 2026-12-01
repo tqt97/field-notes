@@ -44,6 +44,7 @@ ADMIN_PASSWORD=<chuỗi ngẫu nhiên dài>
 SITE_URL=https://blog.example.com
 IMAGE_HOSTS=images.example.com,cdn.example.com
 ENABLE_COVERS=false
+ENABLE_SOCIAL_IMAGES=true
 ```
 
 Khi tạo, sửa hoặc xóa bài, server thay đổi file Markdown trong `content/posts/<slug>.md`. Thư mục này cần quyền ghi cho user chạy ứng dụng và phải nằm trên ổ đĩa persistent. Nếu dùng container, mount volume cho thư mục nội dung để file không mất khi container được thay thế.
@@ -61,6 +62,7 @@ GITHUB_CONTENT_PATH=content/posts
 SITE_URL=https://blog.example.com
 IMAGE_HOSTS=images.example.com,cdn.example.com
 ENABLE_COVERS=false
+ENABLE_SOCIAL_IMAGES=true
 ```
 
 Tạo GitHub fine-grained personal access token chỉ có quyền **Contents: Read and write** cho repo blog. Lưu token trong Vercel Project → Settings → Environment Variables; không đưa token vào client hoặc Git. Admin đọc danh sách/bài viết qua GitHub Contents API; thao tác tạo, sửa và xóa tạo commit cho `content/posts/<slug>.md`, rồi push sẽ kích hoạt deployment theo cấu hình Git của Vercel. Chọn quyền GitHub tối thiểu có thể dùng được trong tổ chức của bạn. Nếu cover dùng host ngoài, khai báo danh sách hostname HTTPS được phép trong `IMAGE_HOSTS`, phân cách bằng dấu phẩy; ảnh trong `public/` không cần cấu hình này.
@@ -82,7 +84,7 @@ published: true
 ---
 ```
 
-Admin hỗ trợ quản lý title, description, date, category, tags, trạng thái `published` và ngày `updated`. Cover được tắt mặc định bằng `ENABLE_COVERS=false`; chỉ bật khi muốn dùng cover và đã khai báo `IMAGE_HOSTS` cho ảnh remote. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
+Admin hỗ trợ quản lý title, description, date, category, tags, trạng thái `published` và ngày `updated`. Cover trong trang được tắt mặc định bằng `ENABLE_COVERS=false`; ảnh vẫn được dùng cho Open Graph/Twitter khi `ENABLE_SOCIAL_IMAGES=true`. Ảnh remote cần hostname trong `IMAGE_HOSTS`. Nội dung Markdown render phía server; ảnh nội dung nên có alt text.
 
 ## Ngày, giờ và SEO
 

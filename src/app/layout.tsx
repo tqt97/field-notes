@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { DEFAULT_COVER, coversEnabled, getSiteUrl } from "@/lib/constants";
+import { DEFAULT_COVER, getSiteUrl, socialImagesEnabled } from "@/lib/constants";
 const site = getSiteUrl();
-const coverMetadata = coversEnabled()
+const coverMetadata = socialImagesEnabled()
   ? {
       images: [
         {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Fieldnotes — Ghi chép về công nghệ & công việc",
     description: "Ghi chép về công nghệ & công việc.",
-    ...(coversEnabled() ? { images: [DEFAULT_COVER] } : {}),
+    ...(socialImagesEnabled() ? { images: [DEFAULT_COVER] } : {}),
   },
   robots: { index: true, follow: true },
 };

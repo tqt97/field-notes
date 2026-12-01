@@ -1,5 +1,5 @@
 import matter from "gray-matter";
-import { coversEnabled } from "@/lib/constants";
+import { coversEnabled, socialImagesEnabled } from "@/lib/constants";
 import { isAllowedCover } from "@/lib/image-hosts";
 
 function todayInVietnam() {
@@ -55,14 +55,14 @@ export function articleMarkdown(input: unknown, slug: string) {
     throw new Error("Ngày đăng không hợp lệ.");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
     throw new Error("Slug chỉ gồm chữ thường, số và dấu gạch ngang.");
-  if (coversEnabled() && !isAllowedCover(cover))
+  if ((coversEnabled() || socialImagesEnabled()) && !isAllowedCover(cover))
     throw new Error(
       "Cover phải là đường dẫn trong site hoặc URL HTTPS từ host được khai báo trong IMAGE_HOSTS.",
     );
 
   const optionalMetadata = [
     data.updated ? `updated: ${JSON.stringify(data.updated)}` : "",
-    coversEnabled() && cover ? `cover: ${JSON.stringify(cover)}` : "",
+    (coversEnabled() || socialImagesEnabled()) && cover ? `cover: ${JSON.stringify(cover)}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -82,7 +82,7 @@ export function parseStoredArticle(slug: string, markdown: string) {
         ? data.date.toISOString().slice(0, 10)
         : String(data.date ?? todayInVietnam()).slice(0, 10),
     content: content.trim(),
-    cover: coversEnabled() ? String(data.cover ?? "") : "",
+    cover: coversEnabled() || socialImagesEnabled() ? String(data.cover ?? "") : "",
     updated:
       data.updated instanceof Date
         ? data.updated.toISOString().slice(0, 10)

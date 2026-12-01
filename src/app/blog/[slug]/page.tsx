@@ -4,7 +4,7 @@ import Image from "next/image";
 import "../../article.css";
 import type { Metadata } from "next";
 import { getPost, getPosts, isValidPostDate } from "@/lib/posts";
-import { DEFAULT_COVER, coversEnabled, getSiteUrl } from "@/lib/constants";
+import { DEFAULT_COVER, coversEnabled, getSiteUrl, socialImagesEnabled } from "@/lib/constants";
 import { renderMarkdown } from "@/lib/markdown";
 import { ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
 import { CodeCopyButton } from "@/components/CodeCopyButton";
@@ -33,13 +33,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           ? { modifiedTime: p.date }
           : {}),
       tags: p.tags,
-      ...(coversEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
+      ...(socialImagesEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: p.title,
       description: p.description,
-      ...(coversEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
+      ...(socialImagesEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
     },
   };
 }
@@ -88,7 +88,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     wordCount: post.wordCount,
     author: { "@type": "Person", name: "Fieldnotes" },
     mainEntityOfPage: `${site}/blog/${post.slug}`,
-    ...(coversEnabled() ? { image: [cover] } : {}),
+    ...(socialImagesEnabled() ? { image: [cover] } : {}),
   })
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
