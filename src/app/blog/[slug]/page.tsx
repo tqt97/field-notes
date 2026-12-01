@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: p.title,
     description: p.description,
-    authors: [{ name: "Fieldnotes" }],
+    authors: [{ name: "tqt97.blog" }],
     alternates: { canonical: `/blog/${p.slug}` },
     openGraph: {
       type: "article",
@@ -94,7 +94,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         ? { dateModified: post.date }
         : {}),
     wordCount: post.wordCount,
-    author: { "@type": "Person", name: "Fieldnotes" },
+    author: { "@type": "Organization", name: "tqt97.blog" },
     mainEntityOfPage: `${site}/blog/${post.slug}`,
     ...(socialImagesEnabled() ? { image: [`${site}/blog/${post.slug}/opengraph-image`, cover] } : {}),
   })
@@ -109,11 +109,17 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         <header className="article-header">
           <div className="article-meta">
             <span className="article-category">{post.category}</span>
-            <DateLabel value={post.date} />
-            <span>·</span>
-            <span>{post.readingTime} phút đọc</span>
-            <span>·</span>
-            <span>{post.wordCount.toLocaleString("vi-VN")} từ</span>
+            <span className="article-meta-group">
+              <DateLabel value={post.date} />
+              <span className="article-meta-separator" aria-hidden="true">
+                ·
+              </span>
+              <span>{post.readingTime} phút đọc</span>
+              <span className="article-meta-separator" aria-hidden="true">
+                ·
+              </span>
+              <span>{post.wordCount.toLocaleString("vi-VN")} từ</span>
+            </span>
           </div>
           <h1>{post.title}</h1>
           <p className="article-description">{post.description}</p>
@@ -164,6 +170,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         </nav>
         {related.length > 0 && (
           <section className="related-section">
+            <p className="related-kicker">ĐỌC TIẾP</p>
             <h2>Có thể bạn cũng thích</h2>
             <div className="related-grid">
               {related.map((p) => (

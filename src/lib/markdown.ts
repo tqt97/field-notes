@@ -83,6 +83,31 @@ function rehypeSafeUrls() {
   };
 }
 
+function rehypeScrollableTables() {
+  return (tree: HastNode) => {
+    const visit = (node: HastNode) => {
+      if (!node.children?.length) return;
+      const nextChildren: HastNode[] = [];
+      for (const child of node.children) {
+        visit(child);
+        if (child.tagName === "table") {
+          nextChildren.push({
+            type: "element",
+            tagName: "div",
+            properties: { className: ["table-scroll"] },
+            children: [child],
+          });
+        } else {
+          nextChildren.push(child);
+        }
+      }
+      node.children = nextChildren;
+    };
+
+    visit(tree);
+  };
+}
+
 function markdownProcessor() {
   return unified()
     .use(remarkParse)
@@ -90,6 +115,7 @@ function markdownProcessor() {
     .use(remarkRehype)
     .use(rehypeCallouts)
     .use(rehypeSafeUrls)
+    .use(rehypeScrollableTables)
     .use(rehypeSlug);
 }
 
