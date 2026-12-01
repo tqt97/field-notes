@@ -6,22 +6,35 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SiteHeader({ variant = "default" }: { variant?: "default" | "article" | "admin" }) {
   if (variant === "article") {
-    return (
-      <header className="article-head">
-        <SiteBrand />
-        <div className="flex items-center gap-4">
-          <Link href="/" className="back-link">
-            ← Tất cả bài viết
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
-    );
+    return <ArticleHeader />;
   }
   if (variant === "admin") {
     return <StandardHeader admin />;
   }
   return <StandardHeader />;
+}
+
+function ArticleHeader() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  return (
+    <header className={`article-head${scrolled ? " is-compact" : ""}`}>
+      <SiteBrand />
+      <div className="flex items-center gap-4">
+        <Link href="/" className="back-link">
+          ← Tất cả bài viết
+        </Link>
+        <ThemeToggle />
+      </div>
+    </header>
+  );
 }
 
 function StandardHeader({ admin = false }: { admin?: boolean }) {

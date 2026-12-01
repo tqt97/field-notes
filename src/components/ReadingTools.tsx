@@ -82,7 +82,7 @@ export function ReadingPreferences() {
         aria-label="Cỡ chữ mặc định"
         aria-pressed={scale === "normal"}
       >
-        <Minus size={13} /> A
+        <Minus size={13} /> <span className="utility-label">A</span>
       </button>
       <button
         type="button"
@@ -90,7 +90,7 @@ export function ReadingPreferences() {
         aria-label="Tăng cỡ chữ"
         aria-pressed={scale === "large"}
       >
-        <Plus size={13} /> A
+        <Plus size={13} /> <span className="utility-label">A</span>
       </button>
       <button
         type="button"
@@ -98,7 +98,8 @@ export function ReadingPreferences() {
         aria-pressed={focus}
         aria-label={focus ? "Tắt chế độ tập trung" : "Bật chế độ tập trung"}
       >
-        <Maximize2 size={13} /> {focus ? "Thoát tập trung" : "Tập trung"}
+        <Maximize2 size={13} />{" "}
+        <span className="utility-label">{focus ? "Thoát tập trung" : "Tập trung"}</span>
       </button>
     </div>
   );

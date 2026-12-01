@@ -68,7 +68,7 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
         title="Chia sẻ bài viết"
         aria-label="Chia sẻ bài viết"
       >
-        <Share2 size={15} /> Chia sẻ
+        <Share2 size={15} /> <span className="utility-label">Chia sẻ</span>
       </button>
       <button
         type="button"
@@ -76,7 +76,8 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
         title="Sao chép liên kết"
         aria-label="Sao chép liên kết"
       >
-        {copied ? <Check size={15} /> : <Link2 size={15} />} {copied ? "Đã sao chép" : "Sao chép link"}
+        {copied ? <Check size={15} /> : <Link2 size={15} />}{" "}
+        <span className="utility-label">{copied ? "Đã sao chép" : "Sao chép link"}</span>
       </button>
       <button
         type="button"
@@ -85,7 +86,8 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
         title={bookmarked ? "Bỏ lưu bài viết" : "Lưu bài viết"}
         aria-label={bookmarked ? "Bỏ lưu bài viết" : "Lưu bài viết"}
       >
-        <Bookmark size={15} fill={bookmarked ? "currentColor" : "none"} /> {bookmarked ? "Đã lưu" : "Lưu bài"}
+        <Bookmark size={15} fill={bookmarked ? "currentColor" : "none"} />{" "}
+        <span className="utility-label">{bookmarked ? "Đã lưu" : "Lưu bài"}</span>
       </button>
       <span className="sr-only" role="status" aria-live="polite">
         {copied ? "Đã sao chép liên kết" : bookmarked ? "Đã lưu bài viết" : ""}

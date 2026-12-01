@@ -12,18 +12,52 @@
   min-height: 100vh;
 }
 .article-head {
+  --article-head-height: 62px;
   position: sticky;
   z-index: 40;
   top: 0;
   max-width: none;
   margin: auto;
-  padding: 17px max(28px, calc((100vw - var(--site-content-width)) / 2));
+  min-height: var(--article-head-height);
+  padding: 10px max(28px, calc((100vw - var(--site-content-width)) / 2));
   border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 5%, transparent);
+  transition:
+    min-height 0.2s ease,
+    padding 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.article-head::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+  content: "";
+  opacity: 0.38;
+  pointer-events: none;
+}
+.article-head.is-compact {
+  --article-head-height: 52px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.article-head.is-compact .brand-mark {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+.article-head.is-compact .brand {
+  font-size: 15px;
 }
 .article-wrap {
   max-width: var(--site-content-width);
@@ -42,7 +76,7 @@
   gap: 11px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -50,6 +84,11 @@
   padding: 6px 10px;
   border-radius: 4px;
   background: var(--ink);
+  color: var(--accent-glow);
+}
+.dark .article-category {
+  border: 1px solid color-mix(in srgb, var(--accent-glow) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
   color: var(--accent-glow);
 }
 .article-header h1 {
@@ -93,7 +132,7 @@
   background: transparent;
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
 }
 .article-actions {
   display: flex;
@@ -109,7 +148,7 @@
   background: var(--surface);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   padding: 8px 10px;
   cursor: pointer;
 }
@@ -133,7 +172,7 @@
   background: transparent;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   padding: 6px 8px;
 }
 .reading-preferences button:hover,
@@ -142,25 +181,121 @@
   color: var(--accent);
 }
 .article-utility-bar {
-  position: sticky;
+  position: fixed;
   z-index: 30;
-  top: 84px;
+  top: auto;
+  right: 12px;
+  left: auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  max-width: var(--article-rail-width);
-  margin: 22px auto 0;
-  padding: 8px;
+  width: 42px;
+  max-height: calc(100vh - 88px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
   border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
-  border-radius: 9px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: 0 12px 30px color-mix(in srgb, var(--ink) 8%, transparent);
   backdrop-filter: blur(16px);
+  bottom: 68px;
+  transform: none;
 }
 .article-utility-bar .article-actions {
-  justify-content: flex-end;
+  justify-content: initial;
+}
+.article-utility-bar .reading-preferences,
+.article-utility-bar .article-actions {
+  display: contents;
+}
+.article-utility-bar .reading-preferences button,
+.article-utility-bar .article-actions button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+}
+.article-utility-bar .utility-label {
+  display: none;
+}
+@media (min-width: 651px) and (max-width: 1439px) {
+  .article-wrap {
+    padding-right: 76px;
+  }
+  .article-utility-bar {
+    height: 224px;
+    max-height: 224px;
+    overflow: hidden;
+  }
+}
+@media (min-width: 1440px) {
+  .article-utility-bar {
+    right: 12px;
+    left: auto;
+    height: 224px;
+    max-height: 224px;
+    overflow: hidden;
+  }
+}
+@media (max-height: 680px) {
+  .article-utility-bar {
+    width: 40px;
+    height: 40px;
+    max-height: 40px;
+    padding: 4px;
+    overflow: hidden;
+    transition:
+      width 0.18s ease,
+      height 0.18s ease,
+      max-height 0.18s ease,
+      border-radius 0.18s ease,
+      background 0.18s ease;
+  }
+  .article-utility-bar::before {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--accent);
+    content: "⋮";
+    font-size: 21px;
+    line-height: 1;
+  }
+  .article-utility-bar .reading-preferences button,
+  .article-utility-bar .article-actions button {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+  .article-utility-bar:hover,
+  .article-utility-bar:focus-within {
+    width: 42px;
+    height: 224px;
+    max-height: calc(100vh - 88px);
+    border-radius: 999px;
+    overflow-y: auto;
+  }
+  .article-utility-bar:hover::before,
+  .article-utility-bar:focus-within::before {
+    display: none;
+  }
+  .article-utility-bar:hover .reading-preferences button,
+  .article-utility-bar:hover .article-actions button,
+  .article-utility-bar:focus-within .reading-preferences button,
+  .article-utility-bar:focus-within .article-actions button {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 .article-layout {
   width: 100%;
@@ -176,7 +311,7 @@
   --tw-prose-bold: var(--ink);
   --tw-prose-quotes: var(--muted);
   --tw-prose-quote-borders: var(--accent);
-  max-width: none;
+  max-width: 780px;
   margin-right: auto;
   margin-left: auto;
   font-family: var(--font-sans);
@@ -390,47 +525,48 @@
 }
 .hljs-comment,
 .hljs-quote {
-  color: #94a3b8;
+  color: var(--syntax-comment);
 }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal {
-  color: #c4b5fd;
+  color: var(--syntax-keyword);
 }
 .hljs-string,
 .hljs-attr {
-  color: #86efac;
+  color: var(--syntax-string);
 }
 .hljs-number,
 .hljs-symbol {
-  color: #ffc477;
+  color: var(--syntax-number);
 }
 .hljs-title,
 .hljs-function {
-  color: #7dd3fc;
+  color: var(--syntax-title);
 }
 .hljs-built_in,
 .hljs-type {
-  color: #e8d785;
+  color: var(--syntax-type);
 }
 .hljs-variable,
 .hljs-params {
-  color: #ffb5ba;
+  color: var(--syntax-variable);
 }
 .toc-float {
   position: fixed;
   z-index: 50;
   top: 50%;
-  right: 16px;
+  right: 12px;
+  bottom: auto;
   transform: translateY(-50%);
 }
 .toc-trigger {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 50%;
   background: var(--surface);
   box-shadow: var(--shadow);
   color: var(--muted);
@@ -604,7 +740,7 @@
 }
 .related-grid small {
   color: var(--accent);
-  font-size: 9px;
+  font-size: 10px;
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -635,9 +771,6 @@
 .reading-focus .article-head:focus-within {
   opacity: 1;
 }
-.reading-focus .article-wrap {
-  max-width: 1040px;
-}
 @media (max-width: 850px) {
   .article-wrap {
     padding-top: 30px;
@@ -645,7 +778,13 @@
 }
 @media (max-width: 650px) {
   .article-head {
-    padding: 15px 18px;
+    --article-head-height: 56px;
+    padding: 8px 18px;
+  }
+  .article-head.is-compact {
+    --article-head-height: 48px;
+    padding-top: 5px;
+    padding-bottom: 5px;
   }
   .article-wrap {
     padding: 38px 18px 70px;
@@ -671,22 +810,21 @@
     margin-top: 28px;
   }
   .article-utility-bar {
-    top: 72px;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 7px;
-    margin-top: 18px;
-    padding: 7px;
-  }
-  .article-utility-bar .reading-preferences,
-  .article-utility-bar .article-actions {
-    justify-content: space-between;
+    top: auto;
+    bottom: 68px;
+    max-height: calc(100vh - 88px);
+    transform: none;
   }
   .toc-float {
-    top: auto;
+    top: 50%;
     right: 12px;
-    bottom: 72px;
-    transform: none;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  .toc-trigger {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
   }
   .toc-card {
     top: auto;
