@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import matter from "gray-matter";
 import { COOKIE_NAME, validSession } from "@/lib/auth";
@@ -9,17 +9,10 @@ import { createArticle, listStoredArticles } from "@/lib/storage";
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
-async function isAuthorized() {
-  const jar = await cookies();
-  return validSession(jar.get(COOKIE_NAME)?.value);
-}
-
-export async function GET() {
-  if (!(await isAuthorized()))
-    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401, headers: privateHeaders });
-  try {
+const getAdminPostRows = unstable_cache(
+  async () => {
     const articles = await listStoredArticles();
-    const posts = articles
+    return articles
       .map(({ slug, markdown }) => {
         const { data } = matter(markdown);
         return {
@@ -34,6 +27,21 @@ export async function GET() {
         };
       })
       .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "vi"));
+  },
+  ["admin-post-rows"],
+  { revalidate: 60, tags: ["posts"] },
+);
+
+async function isAuthorized() {
+  const jar = await cookies();
+  return validSession(jar.get(COOKIE_NAME)?.value);
+}
+
+export async function GET() {
+  if (!(await isAuthorized()))
+    return NextResponse.json({ error: "Bạn cần đăng nhập lại." }, { status: 401, headers: privateHeaders });
+  try {
+    const posts = await getAdminPostRows();
     return NextResponse.json({ posts }, { headers: privateHeaders });
   } catch (error) {
     return NextResponse.json(

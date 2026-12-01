@@ -18,7 +18,8 @@ export type Post = {
   wordCount: number;
   content: string;
 };
-export type PostSummary = Omit<Post, "content" | "published" | "updated">;
+export type PostSummary = Omit<Post, "content" | "published">;
+type StoredPostSummary = PostSummary & Pick<Post, "published">;
 const contentDir = path.join(process.cwd(), "content/posts");
 export function isValidPostDate(value: string | undefined): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -64,12 +65,26 @@ function parsePost(slug: string, raw: string): Post {
     content,
   };
 }
+function parsePostSummary(slug: string, raw: string): StoredPostSummary {
+  const { data, content } = matter(raw);
+  return {
+    slug,
+    title: String(data.title ?? slug),
+    description: String(data.description ?? ""),
+    date: normalizeDate(data.date),
+    category: String(data.category ?? "General"),
+    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+    cover: normalizeCover(data.cover),
+    published: data.published !== false,
+    updated: data.updated ? normalizeDate(data.updated) : undefined,
+    readingTime: readTime(content),
+    wordCount: content.trim().split(/\s+/).filter(Boolean).length,
+  };
+}
 async function loadPosts(includeDrafts = false): Promise<Post[]> {
   let files: string[];
   try {
-    files = (await fs.readdir(contentDir)).filter((name) =>
-      /^[a-z0-9]+(?:-[a-z0-9]+)*\.mdx?$/.test(name),
-    );
+    files = (await fs.readdir(contentDir)).filter((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.mdx?$/.test(name));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
@@ -81,11 +96,26 @@ async function loadPosts(includeDrafts = false): Promise<Post[]> {
   );
   return posts.filter((post) => includeDrafts || post.published).sort((a, b) => b.date.localeCompare(a.date));
 }
-const getPublishedPosts = unstable_cache(() => loadPosts(false), ["posts", "published"], {
+async function loadPostSummaries(includeDrafts = false): Promise<StoredPostSummary[]> {
+  let files: string[];
+  try {
+    files = (await fs.readdir(contentDir)).filter((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.mdx?$/.test(name));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const posts = await Promise.all(
+    files.map(async (file) =>
+      parsePostSummary(file.replace(/\.mdx?$/, ""), await fs.readFile(path.join(contentDir, file), "utf8")),
+    ),
+  );
+  return posts.filter((post) => includeDrafts || post.published).sort((a, b) => b.date.localeCompare(a.date));
+}
+const getPublishedPostSummaries = unstable_cache(() => loadPostSummaries(false), ["posts", "summaries"], {
   revalidate: 60,
   tags: ["posts"],
 });
-const getAllPosts = unstable_cache(() => loadPosts(true), ["posts", "all"], {
+const getAllPostSummaries = unstable_cache(() => loadPostSummaries(true), ["posts", "summaries", "all"], {
   revalidate: 60,
   tags: ["posts"],
 });
@@ -105,10 +135,10 @@ const getSearchIndex = unstable_cache(
   ["posts", "search-index"],
   { revalidate: 60, tags: ["posts"] },
 );
-export async function getPosts(includeDrafts = false): Promise<Post[]> {
-  return includeDrafts ? getAllPosts() : getPublishedPosts();
+export async function getPosts(includeDrafts = false): Promise<PostSummary[]> {
+  return includeDrafts ? getAllPostSummaries() : getPublishedPostSummaries();
 }
-export async function searchPosts(query: string): Promise<Post[]> {
+export async function searchPosts(query: string): Promise<PostSummary[]> {
   const normalizedQuery = query.trim().toLocaleLowerCase("vi");
   if (!normalizedQuery) return [];
   const { entries, tokenIndex } = await getSearchIndex();
@@ -120,14 +150,30 @@ export async function searchPosts(query: string): Promise<Post[]> {
   const candidates = new Set(candidateSlugs);
   return entries
     .filter((entry) => candidates.has(entry.post.slug) && entry.searchText.includes(normalizedQuery))
-    .map((entry) => entry.post);
+    .map((entry) => toPostSummary(entry.post));
+}
+async function readPost(slug: string) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
+  for (const extension of ["md", "mdx"] as const) {
+    try {
+      return parsePost(slug, await fs.readFile(path.join(contentDir, `${slug}.${extension}`), "utf8"));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  return null;
 }
 export async function getPost(slug: string) {
-  return (await getPosts(true)).find((post) => post.slug === slug && post.published) ?? null;
+  const cachedPost = unstable_cache(() => readPost(slug), ["posts", "post", slug], {
+    revalidate: 60,
+    tags: ["posts"],
+  });
+  const post = await cachedPost();
+  return post?.published ? post : null;
 }
 export function toPostSummary(post: Post): PostSummary {
   const summary = Object.fromEntries(
-    Object.entries(post).filter(([key]) => key !== "content" && key !== "published" && key !== "updated"),
+    Object.entries(post).filter(([key]) => key !== "content" && key !== "published"),
   );
   return summary as PostSummary;
 }

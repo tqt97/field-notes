@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { searchPosts, toPostSummary } from "@/lib/posts";
+import { searchPosts } from "@/lib/posts";
 
 export const revalidate = 60;
 
@@ -9,5 +9,5 @@ export async function GET(request: Request) {
   if (query.length > 120) return NextResponse.json({ error: "Từ khóa tìm kiếm quá dài." }, { status: 400 });
 
   const matches = await searchPosts(query);
-  return NextResponse.json({ posts: matches.map(toPostSummary) });
+  return NextResponse.json({ posts: matches });
 }
