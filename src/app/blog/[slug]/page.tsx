@@ -8,6 +8,7 @@ import { DEFAULT_COVER, coversEnabled, getSiteUrl, socialImagesEnabled } from "@
 import { renderMarkdown } from "@/lib/markdown";
 import { ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
 import { CodeCopyButton } from "@/components/CodeCopyButton";
+import { ArticleActions } from "@/components/ArticleActions";
 import { SiteFooter, SiteHeader } from "@/components/SiteShell";
 export const revalidate = 60;
 export async function generateStaticParams() {
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = await getPost(slug);
   if (!p) return {};
+  const socialImage = `/blog/${p.slug}/opengraph-image`;
   return {
     title: p.title,
     description: p.description,
@@ -33,13 +35,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           ? { modifiedTime: p.date }
           : {}),
       tags: p.tags,
-      ...(socialImagesEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
+      ...(socialImagesEnabled() ? { images: [socialImage, p.cover ?? DEFAULT_COVER] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: p.title,
       description: p.description,
-      ...(socialImagesEnabled() ? { images: [p.cover ?? DEFAULT_COVER] } : {}),
+      ...(socialImagesEnabled() ? { images: [socialImage, p.cover ?? DEFAULT_COVER] } : {}),
     },
   };
 }
@@ -68,10 +70,16 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   const prev = sameCategory[idx + 1];
   const next = sameCategory[idx - 1];
   const related = all
-    .filter(
-      (p) => p.slug !== slug && (p.category === post.category || p.tags.some((t) => post.tags.includes(t))),
-    )
-    .slice(0, 3);
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({
+      post: p,
+      score:
+        (p.category === post.category ? 5 : 0) + p.tags.filter((tag) => post.tags.includes(tag)).length * 2,
+    }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))
+    .slice(0, 3)
+    .map((item) => item.post);
   const site = getSiteUrl();
   const cover = post.cover ?? DEFAULT_COVER;
   const jsonLd = JSON.stringify({
@@ -88,7 +96,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     wordCount: post.wordCount,
     author: { "@type": "Person", name: "Fieldnotes" },
     mainEntityOfPage: `${site}/blog/${post.slug}`,
-    ...(socialImagesEnabled() ? { image: [cover] } : {}),
+    ...(socialImagesEnabled() ? { image: [`${site}/blog/${post.slug}/opengraph-image`, cover] } : {}),
   })
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -126,6 +134,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
               </Link>
             ))}
           </div>
+          <ArticleActions slug={post.slug} title={post.title} />
         </header>
         {toc.length > 0 && <TableOfContents items={toc} />}
         <div className="article-layout">

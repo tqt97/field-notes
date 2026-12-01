@@ -39,9 +39,25 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
     return () => window.removeEventListener("keydown", focusSearch);
   }, []);
   useEffect(() => {
-    const initialTag = new URLSearchParams(window.location.search).get("tag");
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+    const initialCategory = params.get("category");
+    const initialTag = params.get("tag");
+    if (initialQuery) setQuery(initialQuery);
+    if (initialCategory) setCategory(initialCategory);
     if (initialTag) setTag(initialTag);
   }, []);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    if (category !== "Tất cả") url.searchParams.set("category", category);
+    else url.searchParams.delete("category");
+    if (tag) url.searchParams.set("tag", tag);
+    else url.searchParams.delete("tag");
+    url.hash = "articles";
+    window.history.replaceState(null, "", url);
+  }, [category, query, tag]);
   useEffect(() => {
     if (!query.trim()) {
       setSearchResults(null);

@@ -95,6 +95,30 @@
   font-family: var(--font-mono);
   font-size: 9px;
 }
+.article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.article-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.article-actions button:hover,
+.article-actions button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .article-layout {
   width: 100%;
   max-width: 780px;

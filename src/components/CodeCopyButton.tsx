@@ -37,8 +37,8 @@ export function CodeCopyButton() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "code-copy-button";
-      button.setAttribute("aria-label", "Copy code");
-      button.title = "Copy code";
+      button.setAttribute("aria-label", "Sao chép mã");
+      button.title = "Sao chép mã";
       button.innerHTML = '<span class="code-copy-icon"></span><span class="code-copy-label">Sao chép</span>';
 
       const copy = async () => {
@@ -57,20 +57,20 @@ export function CodeCopyButton() {
             textarea.remove();
           }
           button.classList.add("is-copied");
-          setMessage("Đã copy đoạn code");
-          button.setAttribute("aria-label", "Code copied");
-          button.title = "Code copied";
-          button.querySelector(".code-copy-label")!.textContent = "Copied";
+          setMessage("Đã sao chép mã");
+          button.setAttribute("aria-label", "Đã sao chép mã");
+          button.title = "Đã sao chép mã";
+          button.querySelector(".code-copy-label")!.textContent = "Đã sao chép";
           timeoutRef.current = window.setTimeout(() => {
             button.classList.remove("is-copied");
-            button.setAttribute("aria-label", "Copy code");
-            button.title = "Copy code";
-            button.querySelector(".code-copy-label")!.textContent = "Copy";
+            button.setAttribute("aria-label", "Sao chép mã");
+            button.title = "Sao chép mã";
+            button.querySelector(".code-copy-label")!.textContent = "Sao chép";
             setMessage("");
           }, 1600);
         } catch {
           setMessage("Không thể copy đoạn code");
-          button.querySelector(".code-copy-label")!.textContent = "Failed";
+          button.querySelector(".code-copy-label")!.textContent = "Thất bại";
         }
       };
 
