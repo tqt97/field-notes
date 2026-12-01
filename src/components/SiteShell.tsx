@@ -17,33 +17,32 @@ export function SiteHeader({ variant = "default" }: { variant?: "default" | "art
     );
   }
   if (variant === "admin") {
-    return (
-      <header className="site-header">
-        <div className="header-inner">
-          <SiteBrand />
-          <nav className="main-nav" aria-label="Điều hướng quản trị">
-            <Link href="/#articles">Bài viết</Link>
-            <Link href="/" className="nav-admin">
-              Về blog <ArrowUpRight size={14} />
-            </Link>
-          </nav>
-          <ThemeToggle />
-        </div>
-      </header>
-    );
+    return <StandardHeader admin />;
   }
+  return <StandardHeader />;
+}
+
+function StandardHeader({ admin = false }: { admin?: boolean }) {
   return (
     <header className="site-header">
       <div className="header-inner">
         <SiteBrand />
-        <nav className="main-nav" aria-label="Điều hướng chính">
+        <nav className="main-nav" aria-label={admin ? "Điều hướng quản trị" : "Điều hướng chính"}>
           <Link href="/#articles">Bài viết</Link>
-          <Link href="/feed.xml">
-            <Rss size={15} /> RSS
-          </Link>
-          <Link href="/admin" className="nav-admin">
-            Viết bài <ArrowUpRight size={14} />
-          </Link>
+          {admin ? (
+            <Link href="/" className="nav-admin">
+              Về blog <ArrowUpRight size={14} />
+            </Link>
+          ) : (
+            <>
+              <Link href="/feed.xml">
+                <Rss size={15} /> Bản tin
+              </Link>
+              <Link href="/admin" className="nav-admin">
+                Viết bài <ArrowUpRight size={14} />
+              </Link>
+            </>
+          )}
         </nav>
         <ThemeToggle />
       </div>
@@ -74,14 +73,14 @@ export function SiteFooter() {
         </p>
         <div className="footer-links">
           <Link href="/#articles">Bài viết</Link>
-          <Link href="/feed.xml">RSS Feed</Link>
+          <Link href="/feed.xml">Bản tin RSS</Link>
           <Link href="/admin">Quản trị</Link>
         </div>
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Fieldnotes. Viết bằng Markdown.</span>
         <span>
-          Made for curious minds <span className="footer-star">✳</span>
+          Dành cho những người luôn tò mò <span className="footer-star">✳</span>
         </span>
       </div>
     </footer>

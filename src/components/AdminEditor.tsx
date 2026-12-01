@@ -590,21 +590,12 @@ export function AdminEditor() {
                 />
               </label>
               <label className="mt-4 block text-sm">
-                Tags, cách nhau bằng dấu phẩy
+                Thẻ, cách nhau bằng dấu phẩy
                 <input
                   value={form.tags}
                   onChange={(event) => update("tags", event.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-                  placeholder="laravel, php"
-                />
-              </label>
-              <label className="mt-4 block text-sm">
-                Ảnh cover
-                <input
-                  value={form.cover}
-                  onChange={(event) => update("cover", event.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-                  placeholder="/images/cover.webp hoặc URL host đã cho phép"
+                  placeholder="frontend, hệ thống, sản phẩm"
                 />
               </label>
               <label className="mt-4 block text-sm">
@@ -659,7 +650,7 @@ export function AdminEditor() {
               <b>Chế độ lưu hiện tại</b>
               <br />
               Đặt <code>ARTICLE_STORAGE=local</code> để quản lý file trong content/posts; đặt{" "}
-              <code>github</code> để lưu trực tiếp lên GitHub và tự deploy.
+              <code>github</code> để lưu trực tiếp lên GitHub và tự triển khai.
             </div>
           </aside>
         </div>

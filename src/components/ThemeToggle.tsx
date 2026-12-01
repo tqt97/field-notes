@@ -5,7 +5,9 @@ export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   return (
     <button
+      type="button"
       aria-label="Đổi giao diện sáng tối"
+      title="Đổi giao diện sáng tối"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="icon-button"
     >

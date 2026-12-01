@@ -39,7 +39,7 @@ export function CodeCopyButton() {
       button.className = "code-copy-button";
       button.setAttribute("aria-label", "Copy code");
       button.title = "Copy code";
-      button.innerHTML = '<span class="code-copy-icon"></span><span class="code-copy-label">Copy</span>';
+      button.innerHTML = '<span class="code-copy-icon"></span><span class="code-copy-label">Sao chép</span>';
 
       const copy = async () => {
         const code = block.querySelector("code")?.textContent ?? block.textContent ?? "";

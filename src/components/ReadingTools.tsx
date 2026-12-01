@@ -35,9 +35,11 @@ export function ScrollToTop() {
   }, []);
   return show ? (
     <button
+      type="button"
       aria-label="Lên đầu trang"
+      title="Lên đầu trang"
       onClick={() => scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 z-40 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[var(--accent-strong)] text-[var(--accent-contrast)] shadow-lg transition hover:bg-[var(--accent)]"
+      className="top-button"
     >
       <ArrowUp size={18} />
     </button>
@@ -69,7 +71,9 @@ export function TableOfContents({ items }: { items: { depth: number; text: strin
   useEffect(() => {
     if (!active) return;
     listRef.current?.querySelector<HTMLElement>('[aria-current="location"]')?.scrollIntoView({
-      block: "nearest", inline: "nearest", behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+      behavior: "smooth",
     });
   }, [active]);
   return (

@@ -1,26 +1,21 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Clock3, Search } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, Layers3, Search, X } from "lucide-react";
 import type { PostSummary } from "@/lib/posts";
-import { DEFAULT_COVER } from "@/lib/constants";
 
 const PAGE_SIZE = 6;
+type PaginationItem = number | "ellipsis";
 
-function DateLabel({ value }: { value: string }) {
-  const date = new Date(`${value}T12:00:00+07:00`);
-  if (Number.isNaN(date.getTime())) return <time dateTime={value}>Ngày chưa xác định</time>;
-  return (
-    <time dateTime={value}>
-      {new Intl.DateTimeFormat("vi-VN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        timeZone: "Asia/Ho_Chi_Minh",
-      }).format(date)}
-    </time>
-  );
+function paginationItems(page: number, pages: number): PaginationItem[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, "ellipsis", pages];
+  if (page >= pages - 3) return [1, "ellipsis", pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  return [1, "ellipsis", page - 1, page, page + 1, "ellipsis", pages];
+}
+
+function TimelineDate({ value }: { value: string }) {
+  return <time dateTime={value}>{value ? value.replaceAll("-", ".") : "----.--.--"}</time>;
 }
 
 export function PostExplorer({ posts }: { posts: PostSummary[] }) {
@@ -53,6 +48,7 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
       setSearching(false);
       return;
     }
+    setSearchResults(null);
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
       setSearching(true);
@@ -103,6 +99,16 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
             onChange={(event) => reset(() => setQuery(event.target.value))}
             placeholder="Tìm bài viết, chủ đề..."
           />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              aria-label="Xóa tìm kiếm"
+              onClick={() => reset(() => setQuery(""))}
+            >
+              <X size={14} />
+            </button>
+          )}
           <kbd>{searchShortcut}</kbd>
         </label>
         <div className="filter-row">
@@ -119,39 +125,39 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
             ))}
           </select>
           <label className="sr-only" htmlFor="tag-filter">
-            Lọc tag
+            Lọc thẻ
           </label>
           <select id="tag-filter" value={tag} onChange={(event) => reset(() => setTag(event.target.value))}>
-            <option value="">Tất cả tag</option>
+            <option value="">Tất cả thẻ</option>
             {tags.map((item) => (
               <option key={item}>{item}</option>
             ))}
           </select>
-          <span className="results-count">{searching ? "Đang tìm…" : `${filtered.length} bài viết`}</span>
+          <span className="results-count" aria-live="polite">
+            {searching ? "Đang tìm…" : `${filtered.length} bài viết`}
+          </span>
         </div>
       </div>
       {visible.length ? (
-        <div className="post-grid">
+        <div className="timeline" role="list">
           {visible.map((post, index) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className={`post-card ${index === 0 && page === 1 ? "post-card-featured" : ""}`}
+              role="listitem"
+              className={`timeline-entry ${index === 0 && page === 1 ? "timeline-entry-featured" : ""}`}
             >
-              <div className="post-cover">
-                <Image
-                  src={post.cover ?? DEFAULT_COVER}
-                  alt=""
-                  fill
-                  priority={index < 2}
-                  sizes="(max-width: 650px) 100vw, (max-width: 850px) 50vw, 33vw"
-                />
-                <span className="cover-category">{post.category}</span>
-              </div>
-              <div className="post-card-body">
-                <div className="post-meta">
-                  <DateLabel value={post.date} />
-                  <span>·</span>
+              <span className="timeline-node" aria-hidden="true" />
+              <div className="timeline-content">
+                <div className="timeline-meta">
+                  <span className="timeline-kind">
+                    <Layers3 size={12} aria-hidden="true" />
+                    <span>BÀI VIẾT / {post.category}</span>
+                  </span>
+                  <span className="timeline-date">
+                    <CalendarDays size={12} aria-hidden="true" />
+                    <TimelineDate value={post.date} />
+                  </span>
                   <span className="meta-reading">
                     <Clock3 size={13} />
                     {post.readingTime} phút
@@ -159,7 +165,7 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
                 </div>
                 <h3>{post.title}</h3>
                 <p>{post.description}</p>
-                <div className="post-card-bottom">
+                <div className="timeline-footer">
                   <div className="tag-list">
                     {post.tags.slice(0, 3).map((item) => (
                       <span key={item}>#{item}</span>
@@ -180,18 +186,25 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
       )}
       {pages > 1 && (
         <nav className="pagination" aria-label="Phân trang">
-          {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
-            <button
-              key={number}
-              aria-current={page === number ? "page" : undefined}
-              onClick={() => {
-                setPage(number);
-                document.getElementById("articles")?.scrollIntoView({ behavior: "smooth" });
-              }}
-            >
-              {number}
-            </button>
-          ))}
+          {paginationItems(page, pages).map((item, index) =>
+            item === "ellipsis" ? (
+              <span key={`ellipsis-${index}`} className="pagination-ellipsis" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                aria-current={page === item ? "page" : undefined}
+                onClick={() => {
+                  setPage(item);
+                  document.getElementById("articles")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                {item}
+              </button>
+            ),
+          )}
         </nav>
       )}
     </>
