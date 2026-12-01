@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Rss } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export function SiteHeader({ variant = "default" }: { variant?: "default" | "article" }) {
+export function SiteHeader({ variant = "default" }: { variant?: "default" | "article" | "admin" }) {
   if (variant === "article") {
     return (
       <header className="article-head">
@@ -11,6 +11,22 @@ export function SiteHeader({ variant = "default" }: { variant?: "default" | "art
           <Link href="/" className="back-link">
             ← Tất cả bài viết
           </Link>
+          <ThemeToggle />
+        </div>
+      </header>
+    );
+  }
+  if (variant === "admin") {
+    return (
+      <header className="site-header">
+        <div className="header-inner">
+          <SiteBrand />
+          <nav className="main-nav" aria-label="Điều hướng quản trị">
+            <Link href="/#articles">Bài viết</Link>
+            <Link href="/" className="nav-admin">
+              Về blog <ArrowUpRight size={14} />
+            </Link>
+          </nav>
           <ThemeToggle />
         </div>
       </header>

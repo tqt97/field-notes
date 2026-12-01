@@ -368,20 +368,6 @@ export function AdminEditor() {
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4">
-          <div>
-            <Link href="/" className="font-bold">
-              fieldnotes<span className="text-[var(--accent-glow)]">.</span>
-            </Link>
-            <span className="ml-3 text-sm text-[var(--muted)]">/ Quản trị bài viết</span>
-          </div>
-          <button onClick={logout} className="flex items-center gap-2 text-sm text-[var(--muted)]">
-            <LogOut size={16} /> Đăng xuất
-          </button>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-[1500px] px-5 py-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -391,6 +377,13 @@ export function AdminEditor() {
             <h1 className="mt-2 text-3xl font-semibold">{activeSlug ? "Chỉnh sửa bài viết" : "Bài viết"}</h1>
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={logout}
+              className="flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              <LogOut size={16} /> Đăng xuất
+            </button>
             <button
               type="button"
               onClick={() => setPreview((current) => !current)}
