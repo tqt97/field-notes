@@ -49,7 +49,7 @@
   font-size: clamp(44px, 5.8vw, 76px);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 1.02;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 .hero h1 em {
@@ -140,7 +140,7 @@
   font-size: clamp(26px, 2.9vw, 38px);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 0.98;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 .hero-feature p {
@@ -208,7 +208,7 @@
   font-size: clamp(38px, 4.2vw, 54px);
   font-weight: 500;
   letter-spacing: -0.065em;
-  line-height: 0.95;
+  line-height: 1.12;
 }
 .section-status {
   display: flex;
@@ -513,7 +513,7 @@
   font-size: clamp(25px, 2.9vw, 38px);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 1;
+  line-height: 1.12;
 }
 .timeline-content p {
   max-width: 730px;
