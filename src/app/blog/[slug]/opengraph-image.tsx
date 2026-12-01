@@ -3,7 +3,7 @@ import { DEFAULT_COVER, getSiteUrl } from "@/lib/constants";
 import { getPost } from "@/lib/posts";
 
 export const runtime = "nodejs";
-export const alt = "Ảnh chia sẻ bài viết Fieldnotes";
+export const alt = "Ảnh chia sẻ bài viết tqt97.blog";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,8 +20,8 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px",
-        background: "#071218",
-        color: "#e7f5f3",
+        background: "#20211f",
+        color: "#f7f4ed",
         fontFamily: "sans-serif",
       }}
     >
@@ -38,19 +38,19 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
         }}
       />
       <div
-        style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #071218ee, #07121888)" }}
+        style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #20211fee, #20211f88)" }}
       />
-      <div style={{ display: "flex", color: "#77f0e3", fontSize: 28 }}>FIELDNOTES / CÔNG NGHỆ</div>
+      <div style={{ display: "flex", color: "#f09772", fontSize: 28 }}>TQT97.BLOG / NOTES</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-        <div style={{ display: "flex", color: "#77f0e3", fontSize: 22 }}>{post?.category ?? "Bài viết"}</div>
+        <div style={{ display: "flex", color: "#f09772", fontSize: 22 }}>{post?.category ?? "Bài viết"}</div>
         <div style={{ display: "flex", fontSize: 58, fontWeight: 700, lineHeight: 1.08 }}>
-          {post?.title ?? "Fieldnotes"}
+          {post?.title ?? "tqt97.blog"}
         </div>
-        <div style={{ display: "flex", color: "#8ba6a9", fontSize: 24 }}>
+        <div style={{ display: "flex", color: "#c4bdb0", fontSize: 24 }}>
           {post?.description ?? "Ghi chép về công nghệ và cách hệ thống vận hành."}
         </div>
       </div>
-      <div style={{ display: "flex", color: "#48d1c7", fontSize: 22 }}>fieldnotes.</div>
+      <div style={{ display: "flex", color: "#f09772", fontSize: 22 }}>tqt97.blog</div>
     </div>,
     size,
   );

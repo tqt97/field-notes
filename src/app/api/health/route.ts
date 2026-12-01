@@ -3,5 +3,5 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 export function GET() {
-  return NextResponse.json({ status: "ok", service: "fieldnotes", timestamp: new Date().toISOString() });
+  return NextResponse.json({ status: "ok", service: "tqt97.blog", timestamp: new Date().toISOString() });
 }

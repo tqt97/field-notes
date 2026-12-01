@@ -1,5 +1,5 @@
 ---
-title: "Chào mừng đến với Fieldnotes"
+title: "Chào mừng đến với tqt97.blog"
 description: "Bài viết mẫu để bạn xem cách Markdown được hiển thị trong blog."
 date: "2026-11-30"
 category: "Bắt đầu"
@@ -14,7 +14,7 @@ published: true
 ### Ví dụ code
 
 ```php
-echo "Xin chào Fieldnotes!";
+echo "Xin chào tqt97.blog!";
 ```
 
 ## Tập trung vào trải nghiệm đọc

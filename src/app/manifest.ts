@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Fieldnotes — Ghi chép về công nghệ & công việc",
-    short_name: "Fieldnotes",
-    description: "Ghi chép thực tế về phần mềm, nghề phát triển sản phẩm và những điều đáng lưu giữ.",
+    name: "tqt97.blog — Những chi tiết đáng giữ lại",
+    short_name: "tqt97.blog",
+    description: "Những chi tiết đáng giữ lại khi xây phần mềm.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f7f8",
-    theme_color: "#087f82",
+    background_color: "#f4f1ea",
+    theme_color: "#c65d3a",
     lang: "vi",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

@@ -29,7 +29,7 @@ function ArticleHeader() {
       <SiteBrand />
       <div className="flex items-center gap-4">
         <Link href="/" className="back-link">
-          ← Tất cả bài viết
+          ← tqt97.blog
         </Link>
         <ThemeToggle />
       </div>
@@ -98,10 +98,10 @@ function StandardHeader({ admin = false }: { admin?: boolean }) {
 
 function SiteBrand() {
   return (
-    <Link href="/" className="brand" aria-label="Fieldnotes - Trang chủ">
-      <span className="brand-mark">f</span>
+    <Link href="/" className="brand" aria-label="tqt97.blog - Trang chủ">
+      <span className="brand-mark">t</span>
       <span>
-        fieldnotes<span className="brand-dot">.</span>
+        tqt97<span className="brand-dot">.blog</span>
       </span>
     </Link>
   );
@@ -113,9 +113,9 @@ export function SiteFooter() {
       <div className="footer-top">
         <SiteBrand />
         <p>
-          Ghi chép để kiến thức
+          Những chi tiết đáng giữ lại
           <br />
-          không trôi qua.
+          khi xây phần mềm.
         </p>
         <div className="footer-links">
           <Link href="/#articles">Bài viết</Link>
@@ -124,9 +124,9 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Fieldnotes. Viết bằng Markdown.</span>
+        <span>© {new Date().getFullYear()} tqt97.blog · Viết bằng Markdown.</span>
         <span>
-          Dành cho những người luôn tò mò <span className="footer-star">✳</span>
+          Phần mềm, hệ thống và những chi tiết đáng giữ lại. <span className="footer-star">✳</span>
         </span>
       </div>
     </footer>
