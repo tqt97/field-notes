@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, Braces, Layers3, Terminal } from "lucide-react";
 import "./home.css";
 import { PostExplorer } from "@/components/PostExplorer";
+import { ScrollToTop } from "@/components/ReadingTools";
 import { SiteShell } from "@/components/SiteShell";
 import { getPosts } from "@/lib/posts";
 
@@ -127,6 +128,7 @@ export default async function Home() {
         )}
         <PostExplorer posts={posts} />
       </section>
+      <ScrollToTop />
     </SiteShell>
   );
 }

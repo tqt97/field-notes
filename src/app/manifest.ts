@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Ghi chép thực tế về phần mềm, nghề phát triển sản phẩm và những điều đáng lưu giữ.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f7fb",
+    background_color: "#f4f7f8",
     theme_color: "#087f82",
     lang: "vi",
     icons: [

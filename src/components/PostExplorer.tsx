@@ -18,6 +18,21 @@ function TimelineDate({ value }: { value: string }) {
   return <time dateTime={value}>{value ? value.replaceAll("-", ".") : "----.--.--"}</time>;
 }
 
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  const term = query.trim();
+  if (!term) return <>{text}</>;
+  const pattern = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
+  return text
+    .split(pattern)
+    .map((part, index) =>
+      part.toLocaleLowerCase("vi") === term.toLocaleLowerCase("vi") ? (
+        <mark key={`${part}-${index}`}>{part}</mark>
+      ) : (
+        <span key={`${part}-${index}`}>{part}</span>
+      ),
+    );
+}
+
 export function PostExplorer({ posts }: { posts: PostSummary[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Tất cả");
@@ -180,8 +195,12 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
                     {post.readingTime} phút
                   </span>
                 </div>
-                <h3>{post.title}</h3>
-                <p>{post.description}</p>
+                <h3>
+                  <HighlightedText text={post.title} query={query} />
+                </h3>
+                <p>
+                  <HighlightedText text={post.description} query={query} />
+                </p>
                 <div className="timeline-footer">
                   <div className="tag-list">
                     {post.tags.slice(0, 3).map((item) => (

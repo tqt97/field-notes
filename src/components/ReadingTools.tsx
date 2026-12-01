@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, List } from "lucide-react";
+import { ArrowUp, List, Maximize2, Minus, Plus } from "lucide-react";
 export function ReadingProgress() {
   const [value, setValue] = useState(0);
   useEffect(() => {
@@ -44,6 +44,64 @@ export function ScrollToTop() {
       <ArrowUp size={18} />
     </button>
   ) : null;
+}
+
+export function ReadingPreferences() {
+  const [scale, setScale] = useState<"normal" | "large">("normal");
+  const [focus, setFocus] = useState(false);
+
+  useEffect(() => {
+    const savedScale = localStorage.getItem("fieldnotes:reading-scale");
+    const savedFocus = localStorage.getItem("fieldnotes:reading-focus") === "true";
+    if (savedScale === "large") setScale("large");
+    setFocus(savedFocus);
+    document.documentElement.classList.toggle("reading-large", savedScale === "large");
+    document.documentElement.classList.toggle("reading-focus", savedFocus);
+  }, []);
+
+  function updateScale(value: "normal" | "large") {
+    setScale(value);
+    localStorage.setItem("fieldnotes:reading-scale", value);
+    document.documentElement.classList.toggle("reading-large", value === "large");
+  }
+
+  function updateFocus() {
+    setFocus((value) => {
+      const next = !value;
+      localStorage.setItem("fieldnotes:reading-focus", String(next));
+      document.documentElement.classList.toggle("reading-focus", next);
+      return next;
+    });
+  }
+
+  return (
+    <div className="reading-preferences" aria-label="Tùy chỉnh cách đọc">
+      <button
+        type="button"
+        onClick={() => updateScale("normal")}
+        aria-label="Cỡ chữ mặc định"
+        aria-pressed={scale === "normal"}
+      >
+        <Minus size={13} /> A
+      </button>
+      <button
+        type="button"
+        onClick={() => updateScale("large")}
+        aria-label="Tăng cỡ chữ"
+        aria-pressed={scale === "large"}
+      >
+        <Plus size={13} /> A
+      </button>
+      <button
+        type="button"
+        onClick={updateFocus}
+        aria-pressed={focus}
+        aria-label={focus ? "Tắt chế độ tập trung" : "Bật chế độ tập trung"}
+      >
+        <Maximize2 size={13} /> {focus ? "Thoát tập trung" : "Tập trung"}
+      </button>
+    </div>
+  );
 }
 export function TableOfContents({ items }: { items: { depth: number; text: string; id: string }[] }) {
   const [active, setActive] = useState("");

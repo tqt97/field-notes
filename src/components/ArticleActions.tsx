@@ -62,10 +62,20 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
 
   return (
     <div className="article-actions" aria-label="Công cụ bài viết">
-      <button type="button" onClick={() => void share()} title="Chia sẻ bài viết">
+      <button
+        type="button"
+        onClick={() => void share()}
+        title="Chia sẻ bài viết"
+        aria-label="Chia sẻ bài viết"
+      >
         <Share2 size={15} /> Chia sẻ
       </button>
-      <button type="button" onClick={() => void copyLink()} title="Sao chép liên kết">
+      <button
+        type="button"
+        onClick={() => void copyLink()}
+        title="Sao chép liên kết"
+        aria-label="Sao chép liên kết"
+      >
         {copied ? <Check size={15} /> : <Link2 size={15} />} {copied ? "Đã sao chép" : "Sao chép link"}
       </button>
       <button
@@ -73,9 +83,13 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
         onClick={toggleBookmark}
         aria-pressed={bookmarked}
         title={bookmarked ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+        aria-label={bookmarked ? "Bỏ lưu bài viết" : "Lưu bài viết"}
       >
         <Bookmark size={15} fill={bookmarked ? "currentColor" : "none"} /> {bookmarked ? "Đã lưu" : "Lưu bài"}
       </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? "Đã sao chép liên kết" : bookmarked ? "Đã lưu bài viết" : ""}
+      </span>
     </div>
   );
 }

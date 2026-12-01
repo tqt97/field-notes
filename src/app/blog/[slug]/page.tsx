@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { getPost, getPosts, isValidPostDate } from "@/lib/posts";
 import { DEFAULT_COVER, coversEnabled, getSiteUrl, socialImagesEnabled } from "@/lib/constants";
 import { renderMarkdown } from "@/lib/markdown";
-import { ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
+import { ReadingPreferences, ReadingProgress, ScrollToTop, TableOfContents } from "@/components/ReadingTools";
 import { CodeCopyButton } from "@/components/CodeCopyButton";
 import { ArticleActions } from "@/components/ArticleActions";
 import { SiteFooter, SiteHeader } from "@/components/SiteShell";
@@ -134,8 +134,11 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
               </Link>
             ))}
           </div>
-          <ArticleActions slug={post.slug} title={post.title} />
         </header>
+        <div className="article-utility-bar">
+          <ReadingPreferences />
+          <ArticleActions slug={post.slug} title={post.title} />
+        </div>
         {toc.length > 0 && <TableOfContents items={toc} />}
         <div className="article-layout">
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />

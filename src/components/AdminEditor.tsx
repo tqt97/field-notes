@@ -112,6 +112,7 @@ export function AdminEditor() {
   const [busy, setBusy] = useState(false);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [message, setMessage] = useState("");
+  const [draftStatus, setDraftStatus] = useState<"idle" | "saving" | "saved">("idle");
   const restoredDraft = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -163,7 +164,16 @@ export function AdminEditor() {
   }, [activeSlug, logged]);
 
   useEffect(() => {
-    if (logged && !activeSlug) localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+    if (!logged || activeSlug) {
+      setDraftStatus("idle");
+      return;
+    }
+    setDraftStatus("saving");
+    const timeout = window.setTimeout(() => {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      setDraftStatus("saved");
+    }, 350);
+    return () => window.clearTimeout(timeout);
   }, [activeSlug, form, logged]);
 
   useEffect(() => {
@@ -417,7 +427,7 @@ export function AdminEditor() {
           <button className="mt-4 w-full rounded-lg bg-[var(--accent-strong)] px-4 py-3 font-medium text-[var(--accent-contrast)] hover:bg-[var(--accent)]">
             Đăng nhập
           </button>
-          {message && <p className="mt-4 text-sm text-red-700">{message}</p>}
+          {message && <p className="admin-error mt-4 text-sm">{message}</p>}
         </form>
       </main>
     );
@@ -434,9 +444,15 @@ export function AdminEditor() {
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-              CMS Markdown
+              Trình soạn thảo Markdown
             </p>
             <h1 className="mt-2 text-3xl font-semibold">{activeSlug ? "Chỉnh sửa bài viết" : "Bài viết"}</h1>
+            {!activeSlug && draftStatus !== "idle" && (
+              <p className={`draft-status mt-2 ${draftStatus === "saved" ? "is-saved" : "is-saving"}`}>
+                <span aria-hidden="true">●</span>
+                {draftStatus === "saved" ? "Bản nháp đã lưu trên thiết bị" : "Đang lưu bản nháp…"}
+              </p>
+            )}
           </div>
           <div className="flex gap-2">
             <button
@@ -464,7 +480,7 @@ export function AdminEditor() {
           </div>
         </div>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[270px_minmax(0,1fr)_290px]">
+        <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] 2xl:grid-cols-[270px_minmax(0,1fr)_290px]">
           <section className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
             <div className="border-b border-[var(--line)] p-4">
               <div className="flex items-center justify-between">
@@ -527,7 +543,7 @@ export function AdminEditor() {
                         title="Xóa bài viết"
                         onClick={() => void removeArticle(post.slug)}
                         disabled={busy}
-                        className="rounded-md p-1.5 text-[var(--muted)] hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                        className="admin-danger-button rounded-md border-transparent p-1.5 disabled:opacity-50"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -634,7 +650,7 @@ export function AdminEditor() {
             )}
           </form>
 
-          <aside className="space-y-4">
+          <aside className="space-y-4 lg:col-span-2 2xl:col-span-1 2xl:sticky 2xl:top-24">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-semibold">Thông tin bài viết</h2>
@@ -727,7 +743,7 @@ export function AdminEditor() {
                     type="button"
                     onClick={() => void removeArticle(activeSlug)}
                     disabled={busy}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
+                    className="admin-danger-button flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm disabled:opacity-60"
                   >
                     <Trash2 size={15} /> Xóa bài viết
                   </button>
