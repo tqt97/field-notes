@@ -129,7 +129,7 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
             aria-keyshortcuts="Control+K Meta+K"
             value={query}
             onChange={(event) => reset(() => setQuery(event.target.value))}
-            placeholder="Tìm bài viết, chủ đề..."
+            placeholder="Tìm trong archive..."
           />
           {query && (
             <button
@@ -184,7 +184,7 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
                 <div className="timeline-meta">
                   <span className="timeline-kind">
                     <Layers3 size={12} aria-hidden="true" />
-                    <span>BÀI VIẾT / {post.category}</span>
+                    <span>{post.category}</span>
                   </span>
                   <span className="timeline-date">
                     <CalendarDays size={12} aria-hidden="true" />

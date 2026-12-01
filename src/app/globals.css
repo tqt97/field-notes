@@ -3,34 +3,37 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4f7f8;
+  --bg: #f4f1ea;
   --surface: #ffffff;
-  --surface-raised: #e8eff1;
-  --ink: #10212b;
-  --muted: #5c7079;
-  --soft: #edf4f3;
-  --line: #d5e1e3;
-  --accent: #087f82;
-  --accent-strong: #056467;
-  --accent-glow: #15b7b2;
+  --surface-raised: #ebe6dc;
+  --ink: #20211f;
+  --muted: #77736b;
+  --soft: #eee9df;
+  --line: #d9d3c8;
+  --accent: #c65d3a;
+  --accent-strong: #a7472b;
+  --accent-glow: #e17952;
   --accent-contrast: #ffffff;
+  --on-accent: #fffaf3;
+  --accent-wash: #c65d3a12;
+  --surface-hover: #ebe4d8;
   --success: #087f5b;
   --success-soft: #e7f7ef;
   --warning: #a15c00;
   --warning-soft: #fff4dc;
   --danger: #b42318;
   --danger-soft: #fff0ee;
-  --focus-ring: #087f82;
-  --code-bg: #0b1b21;
-  --code-surface: #102a32;
-  --code-ink: #e7f5f3;
-  --hero-bg: #10212b;
-  --hero-text: #f3fffd;
-  --hero-muted: #a6c0c1;
-  --hero-soft: #b8d8d7;
-  --hero-command: #a5c8c6;
-  --hero-output: #90b7b5;
-  --hero-grid: #48d1c71a;
+  --focus-ring: #c65d3a;
+  --code-bg: #171a1c;
+  --code-surface: #24282a;
+  --code-ink: #f4f1ea;
+  --hero-bg: #20211f;
+  --hero-text: #f7f4ed;
+  --hero-muted: #c4bdb0;
+  --hero-soft: #ddd5c8;
+  --hero-command: #d9c6b6;
+  --hero-output: #b9a99d;
+  --hero-grid: #ffffff10;
   --syntax-comment: #94a3b8;
   --syntax-keyword: #c4b5fd;
   --syntax-string: #86efac;
@@ -38,9 +41,9 @@
   --syntax-title: #7dd3fc;
   --syntax-type: #e8d785;
   --syntax-variable: #ffb5ba;
-  --shadow: 0 20px 60px #173b4414;
+  --shadow: 0 20px 60px #3b2b2114;
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
   --site-content-width: 1280px;
   --article-rail-width: 980px;
@@ -68,12 +71,11 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image:
-    linear-gradient(#0b6f7410 1px, transparent 1px), linear-gradient(90deg, #0b6f7408 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-image: radial-gradient(#c65d3a18 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -124,32 +126,33 @@ button {
   align-items: center;
   gap: 9px;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 750;
   letter-spacing: -0.08em;
+  white-space: nowrap;
 }
 .brand-mark {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 7px;
-  background: var(--ink);
+  background: var(--accent);
   box-shadow: inset 0 0 0 1px #ffffff20;
-  color: var(--accent-glow);
+  color: var(--on-accent);
   font-family: var(--font-mono);
   font-size: 17px;
   font-style: normal;
 }
 .dark .brand-mark {
-  background: linear-gradient(145deg, #14343c 0%, #087f82 100%);
+  background: var(--accent);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--accent-glow) 70%, transparent),
     0 0 22px color-mix(in srgb, var(--accent-glow) 18%, transparent);
-  color: var(--accent-glow);
+  color: var(--on-accent);
 }
 .brand-dot {
-  color: var(--accent-glow);
+  color: var(--accent);
 }
 .main-nav {
   margin-left: auto;
@@ -177,17 +180,23 @@ button {
 .main-nav a:hover {
   transform: translateY(-1px);
 }
+.main-nav a:focus-visible,
+.footer-links a:focus-visible {
+  color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 5px;
+}
 .main-nav .nav-admin {
   padding: 10px 14px;
   border: 1px solid var(--accent);
   border-radius: 6px;
   background: var(--ink);
-  color: var(--accent-glow);
+  color: var(--bg);
 }
 .dark .main-nav .nav-admin {
   border-color: var(--accent-glow);
-  background: linear-gradient(135deg, #123039, #087f82);
-  color: var(--accent-contrast);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .icon-button {
   display: grid;
@@ -199,6 +208,17 @@ button {
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
+  transition:
+    border-color 0.18s,
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.icon-button:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+  transform: translateY(-1px);
 }
 .moon-icon {
   display: none;
@@ -319,34 +339,37 @@ button {
 }
 .dark {
   color-scheme: dark;
-  --bg: #071218;
-  --surface: #0d1d25;
-  --surface-raised: #102a32;
-  --ink: #e7f5f3;
-  --muted: #8ba6a9;
-  --soft: #102a2f;
-  --line: #23424a;
-  --accent: #48d1c7;
-  --accent-strong: #1da59f;
-  --accent-glow: #77f0e3;
-  --accent-contrast: #031418;
+  --bg: #171817;
+  --surface: #20211f;
+  --surface-raised: #292a27;
+  --ink: #f2eee5;
+  --muted: #aaa49a;
+  --soft: #272824;
+  --line: #41413b;
+  --accent: #e17952;
+  --accent-strong: #c65d3a;
+  --accent-glow: #f09772;
+  --accent-contrast: #20120d;
+  --on-accent: #20120d;
+  --accent-wash: #e1795218;
+  --surface-hover: #30312d;
   --success: #5ee6a8;
   --success-soft: #12372b;
   --warning: #f3c969;
   --warning-soft: #3b2d13;
   --danger: #ff8d86;
   --danger-soft: #421e22;
-  --focus-ring: #77f0e3;
-  --code-bg: #061116;
-  --code-surface: #0d252c;
-  --code-ink: #e7f5f3;
-  --hero-bg: #071218;
-  --hero-text: #f3fffd;
-  --hero-muted: #a6c0c1;
-  --hero-soft: #b8d8d7;
-  --hero-command: #a5c8c6;
-  --hero-output: #90b7b5;
-  --hero-grid: #77f0e31a;
+  --focus-ring: #f09772;
+  --code-bg: #101110;
+  --code-surface: #252622;
+  --code-ink: #f2eee5;
+  --hero-bg: #20211f;
+  --hero-text: #f7f4ed;
+  --hero-muted: #c4bdb0;
+  --hero-soft: #ddd5c8;
+  --hero-command: #d9c6b6;
+  --hero-output: #b9a99d;
+  --hero-grid: #ffffff10;
   --syntax-comment: #94a3b8;
   --syntax-keyword: #c4b5fd;
   --syntax-string: #86efac;
@@ -357,8 +380,8 @@ button {
   --shadow: 0 24px 70px #0009;
 }
 .dark body {
-  background-image:
-    linear-gradient(#4bd1c710 1px, transparent 1px), linear-gradient(90deg, #4bd1c708 1px, transparent 1px);
+  background-image: radial-gradient(#e1795218 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
 }
 ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
@@ -498,6 +521,25 @@ button {
     width: 40px;
     height: 40px;
     border-radius: 50%;
+  }
+}
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 9px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .brand-mark {
+    width: 27px;
+    height: 27px;
+    font-size: 13px;
+  }
+  .main-nav .nav-admin {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
