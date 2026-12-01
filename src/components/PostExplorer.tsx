@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Layers3, Search, X } from "lucide-react";
+import { BLOG_CONFIG } from "@/lib/blog-config";
 import type { PostSummary } from "@/lib/posts";
 
-const PAGE_SIZE = 6;
 type PaginationItem = number | "ellipsis";
 
 function paginationItems(page: number, pages: number): PaginationItem[] {
@@ -79,8 +79,9 @@ export function PostExplorer({ posts }: { posts: PostSummary[] }) {
       (post) => (category === "Tất cả" || post.category === category) && (!tag || post.tags.includes(tag)),
     );
   }, [posts, query, searchResults, category, tag]);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageSize = BLOG_CONFIG.listing.pageSize;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
   function reset(update: () => void) {
     update();
     setPage(1);

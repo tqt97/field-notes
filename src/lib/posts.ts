@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { unstable_cache } from "next/cache";
+import { BLOG_CONFIG } from "@/lib/blog-config";
 import { normalizeCover } from "@/lib/image-hosts";
 
 export type Post = {
@@ -35,6 +36,19 @@ function normalizeDate(value: unknown) {
 }
 function readTime(content: string) {
   return Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 220));
+}
+function comparePosts(
+  a: Pick<Post, "date" | "updated" | "title" | "slug">,
+  b: Pick<Post, "date" | "updated" | "title" | "slug">,
+) {
+  const { sortBy, sortDirection } = BLOG_CONFIG.listing;
+  const aValue = String(a[sortBy] ?? "").toLocaleLowerCase("vi");
+  const bValue = String(b[sortBy] ?? "").toLocaleLowerCase("vi");
+  if (!aValue && bValue) return 1;
+  if (aValue && !bValue) return -1;
+  const result = aValue.localeCompare(bValue, "vi");
+  if (result !== 0) return sortDirection === "asc" ? result : -result;
+  return a.slug.localeCompare(b.slug, "vi");
 }
 function tokenizeSearch(value: string) {
   return [
@@ -94,7 +108,7 @@ async function loadPosts(includeDrafts = false): Promise<Post[]> {
       parsePost(file.replace(/\.mdx?$/, ""), await fs.readFile(path.join(contentDir, file), "utf8")),
     ),
   );
-  return posts.filter((post) => includeDrafts || post.published).sort((a, b) => b.date.localeCompare(a.date));
+  return posts.filter((post) => includeDrafts || post.published).sort(comparePosts);
 }
 async function loadPostSummaries(includeDrafts = false): Promise<StoredPostSummary[]> {
   let files: string[];
@@ -109,7 +123,7 @@ async function loadPostSummaries(includeDrafts = false): Promise<StoredPostSumma
       parsePostSummary(file.replace(/\.mdx?$/, ""), await fs.readFile(path.join(contentDir, file), "utf8")),
     ),
   );
-  return posts.filter((post) => includeDrafts || post.published).sort((a, b) => b.date.localeCompare(a.date));
+  return posts.filter((post) => includeDrafts || post.published).sort(comparePosts);
 }
 const getPublishedPostSummaries = unstable_cache(() => loadPostSummaries(false), ["posts", "summaries"], {
   revalidate: 60,

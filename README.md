@@ -12,7 +12,7 @@ Blog Markdown có trang admin tự quản lý, thiết kế đọc bài gọn nh
 - TOC bám theo heading đang đọc, highlight active rõ ràng; progress bar mảnh 2px.
 - GFM: bảng, task list, strikethrough; code fence có highlight (PHP, JS/TS, SQL, Bash, JSON, HTML/CSS, YAML, Python, Rust...).
 - Dark mode theo cài đặt thiết bị hoặc nút chuyển theme.
-- Tìm kiếm bài, lọc category và tag, phân trang phía client.
+- Tìm kiếm bài, lọc category và tag, phân trang phía client; sort và số bài mỗi trang cấu hình tại `src/lib/blog-config.ts`.
 - RSS tại `/feed.xml`; thời gian hiển thị theo `Asia/Ho_Chi_Minh` và locale `vi-VN`.
 - Đếm từ; điều hướng bài trước/sau cùng category; tags có thể nhấn để lọc; bài liên quan.
 - Trang chủ responsive với hero technical và timeline bài viết; cover là tính năng opt-in và mặc định tắt.
@@ -92,7 +92,7 @@ SEO có metadata theo bài, canonical, Open Graph/Twitter Cards, BlogPosting JSO
 
 ## Khám phá nội dung
 
-Trang chủ có tìm theo title, mô tả, nội dung và tag; lọc category/tag; phân trang 6 bài mỗi trang. Tag trong trang bài viết dẫn về blog và áp dụng bộ lọc. Bài trước/sau được chọn theo ngày trong cùng category. Search/filter chạy phía client trên danh sách đã tải; với hàng nghìn bài, chuyển sang tìm kiếm server-side hoặc index chuyên dụng.
+Trang chủ có tìm theo title, mô tả, nội dung và tag; lọc category/tag; phân trang theo `BLOG_CONFIG.listing.pageSize`. Tag trong trang bài viết dẫn về blog và áp dụng bộ lọc. Bài trước/sau được chọn theo ngày trong cùng category. Search/filter chạy phía client trên danh sách đã tải; với hàng nghìn bài, chuyển sang tìm kiếm server-side hoặc index chuyên dụng.
 
 ## Giao diện và khả năng truy cập
 
