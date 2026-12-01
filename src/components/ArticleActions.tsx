@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Bookmark, Check, Link2, Share2 } from "lucide-react";
+import { copyText } from "@/lib/clipboard";
 
 const BOOKMARKS_KEY = "fieldnotes:bookmarks";
 const HISTORY_KEY = "fieldnotes:history";
@@ -33,18 +34,7 @@ export function ArticleActions({ slug, title }: { slug: string; title: string })
 
   async function copyLink() {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(window.location.href);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = window.location.href;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.append(textarea);
-        textarea.select();
-        if (!document.execCommand("copy")) throw new Error("copy_failed");
-        textarea.remove();
-      }
+      await copyText(window.location.href);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {

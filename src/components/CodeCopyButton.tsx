@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 
 export function CodeCopyButton() {
   const [message, setMessage] = useState("");
@@ -44,18 +45,7 @@ export function CodeCopyButton() {
       const copy = async () => {
         const code = block.querySelector("code")?.textContent ?? block.textContent ?? "";
         try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(code);
-          } else {
-            const textarea = document.createElement("textarea");
-            textarea.value = code;
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-            document.body.append(textarea);
-            textarea.select();
-            document.execCommand("copy");
-            textarea.remove();
-          }
+          await copyText(code);
           button.classList.add("is-copied");
           setMessage("Đã sao chép mã");
           button.setAttribute("aria-label", "Đã sao chép mã");
