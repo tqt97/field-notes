@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "test": "node --experimental-default-type=module --test tests/*.test.ts",
     "format:check": "prettier --check ."
   },
   "overrides": {

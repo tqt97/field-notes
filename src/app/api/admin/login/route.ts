@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { COOKIE_NAME, makeSession } from "@/lib/auth";
+import { writeAuditEvent } from "@/lib/audit-log";
+import { requestOriginAllowed } from "@/lib/request-security";
+import { consumeDistributedRateLimit, resetDistributedRateLimit } from "@/lib/rate-limit";
 export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const rate = await consumeDistributedRateLimit(`login:${ip}`, 8, 15 * 60 * 1000);
+  if (!rate.allowed)
+    return NextResponse.json(
+      { error: "Quá nhiều lần đăng nhập thất bại. Hãy thử lại sau." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfter) } },
+    );
+  if (!requestOriginAllowed(req))
+    return NextResponse.json({ error: "Nguồn yêu cầu không hợp lệ." }, { status: 403 });
   let password: unknown;
   try {
     password = (await req.json()).password;
@@ -15,7 +27,12 @@ export async function POST(req: Request) {
     Boolean(expected) &&
     providedBuffer.length === expectedBuffer.length &&
     timingSafeEqual(providedBuffer, expectedBuffer);
-  if (!matches) return NextResponse.json({ error: "Mật khẩu không đúng." }, { status: 401 });
+  if (!matches) {
+    await writeAuditEvent({ action: "login", success: false, ip });
+    return NextResponse.json({ error: "Mật khẩu không đúng." }, { status: 401 });
+  }
+  await resetDistributedRateLimit(`login:${ip}`);
+  await writeAuditEvent({ action: "login", success: true, ip });
   const res = NextResponse.json({ ok: true });
   res.cookies.set(COOKIE_NAME, makeSession(), {
     httpOnly: true,

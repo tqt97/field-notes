@@ -4,5 +4,6 @@ node_modules
 !.env.example
 coverage
 .vercel
+.data
 tsconfig.tsbuildinfo
 .codex
